@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { getSettings, getPage, getProducts, getAlbums } from "@/lib/payload";
 import { SITE_URL, PAYLOAD_API_URL } from "@/lib/env";
 import { getMediaUrl } from "@/lib/media";
+import Link from "next/link";
+import { ChevronLeft } from "lucide-react";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-import PageHero from "@/components/ui/PageHero";
 import BreadcrumbSchema from "@/components/ui/BreadcrumbSchema";
 import GalleryView, { type UnifiedGalleryItem } from "./GalleryView";
 
@@ -282,16 +283,29 @@ export default async function GalleryPage({ searchParams }: GalleryPageProps) {
       <main className="min-h-screen bg-white" dir="rtl">
         <Header settings={settings} />
 
-        <PageHero
-          title={page?.title || "آرشیو تصاویر و گالری"}
-          subtitle={page?.subtitle || "بانک تصاویر محصولات، خط تولید و پروژه‌ها"}
-          excerpt={
-            page?.excerpt ||
-            "آرشیو جامع و یکپارچه کلیه تصاویر صنعتی، فرآیند ساخت، خطوط تولید و پروژه‌های اجرا شده شرکت هزاره کالا"
-          }
-          image={page?.heroImage}
-          breadcrumb={[{ label: "خانه", href: "/" }, { label: page?.title || "گالری" }]}
-        />
+        {/* Slim Editorial Header Bar (replaces oversized PageHero so gallery sits above the fold) */}
+        <section className="relative bg-[#060f1c] pt-24 pb-6 md:pt-28 md:pb-7 border-b border-[#c49a2c]/25 overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-l from-[#c49a2c]/10 via-transparent to-transparent pointer-events-none" />
+          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 md:px-10 lg:px-12 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div className="space-y-1.5">
+              <nav aria-label="مسیر صفحه" className="flex items-center gap-1.5 text-xs text-gray-400">
+                <Link href="/" className="hover:text-[#c49a2c] transition-colors">
+                  خانه
+                </Link>
+                <ChevronLeft size={13} className="text-gray-600" />
+                <span className="text-[#c49a2c] font-semibold">
+                  {page?.title || "گالری تصاویر"}
+                </span>
+              </nav>
+              <h1 className="text-xl sm:text-2xl md:text-3xl font-black text-white tracking-tight">
+                {page?.title || "آرشیو تصاویر و گالری"}
+              </h1>
+            </div>
+            <p className="text-xs sm:text-sm text-gray-300/90 max-w-md leading-relaxed">
+              {page?.subtitle || "گزارش‌های تصویری، خطوط تولید، محصولات و پروژه‌های صنعتی هزاره کالا"}
+            </p>
+          </div>
+        </section>
 
         <GalleryView
           albums={albums}

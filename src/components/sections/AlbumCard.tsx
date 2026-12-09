@@ -51,15 +51,15 @@ export default function AlbumCard({
 
   const cardContent = featured ? (
     <article className="group relative grid grid-cols-1 lg:grid-cols-12 rounded-2xl overflow-hidden bg-white border border-gray-200/90 hover:border-[#c49a2c]/70 shadow-sm hover:shadow-xl transition-all duration-300 text-right cursor-pointer">
-      {/* Cover Image (55% / 7 cols on desktop) */}
-      <div className="relative lg:col-span-7 aspect-[16/10] lg:aspect-auto lg:min-h-[360px] overflow-hidden bg-gray-100">
+      {/* Cover Image (50% / 6 cols on desktop) */}
+      <div className="relative lg:col-span-6 aspect-[16/10] lg:aspect-auto lg:h-[340px] overflow-hidden bg-gray-100">
         <Image
           src={coverUrl}
           alt={album.title}
           fill
           unoptimized
-          sizes="(max-width: 1024px) 100vw, 58vw"
-          className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+          sizes="(max-width: 1024px) 100vw, 50vw"
+          className="object-cover object-[50%_20%] transition-transform duration-700 ease-out group-hover:scale-105"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#060f1c]/70 via-[#060f1c]/10 to-transparent" />
 
@@ -98,8 +98,8 @@ export default function AlbumCard({
         </div>
       </div>
 
-      {/* Editorial Content (45% / 5 cols on desktop) */}
-      <div className="lg:col-span-5 p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-6">
+      {/* Editorial Content (50% / 6 cols on desktop) */}
+      <div className="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between gap-5">
         <div className="space-y-4">
           <div className="inline-flex items-center gap-2 text-xs font-bold text-[#c49a2c]">
             <span className="w-2 h-2 rounded-full bg-[#c49a2c]" />
@@ -143,7 +143,7 @@ export default function AlbumCard({
           fill
           unoptimized
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-          className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+          className="object-cover object-[50%_20%] transition-transform duration-700 ease-out group-hover:scale-105"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#060f1c]/65 via-transparent to-black/15" />
 

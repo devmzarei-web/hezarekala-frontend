@@ -163,22 +163,22 @@ export default function AlbumDetail({
         )}
       </div>
 
-      {/* Video Cinema Theater (Intentional Dark Navy Accent Block) */}
+      {/* Video Cinema Theater (Contained, Balanced 2-Column Layout) */}
       {allVideos.length > 0 && (
-        <div className="rounded-2xl overflow-hidden bg-[#060f1c] text-white border border-[#c49a2c]/25 shadow-lg p-5 sm:p-8 relative">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-[#c49a2c]/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="rounded-2xl overflow-hidden bg-[#060f1c] text-white border border-[#c49a2c]/25 shadow-lg p-5 sm:p-6 relative">
+          <div className="absolute top-0 right-0 w-56 h-56 bg-[#c49a2c]/10 rounded-full blur-3xl pointer-events-none" />
 
           <div className="relative z-10">
-            <div className="flex items-center justify-between mb-5 pb-4 border-b border-white/10 flex-wrap gap-3">
+            <div className="flex items-center justify-between mb-4 pb-3 border-b border-white/10 flex-wrap gap-3">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-white/[0.06] flex items-center justify-center text-[#c49a2c]">
-                  <Video size={18} />
+                <div className="w-8 h-8 rounded-lg bg-white/[0.06] flex items-center justify-center text-[#c49a2c]">
+                  <Video size={16} />
                 </div>
                 <div>
                   <span className="text-[11px] font-bold text-[#c49a2c] block">
                     گزارش ویدیویی رویداد
                   </span>
-                  <h2 className="text-sm sm:text-lg font-extrabold text-white">
+                  <h2 className="text-sm sm:text-base font-extrabold text-white">
                     {allVideos[activeVideoIndex]?.title || "ویدیو و گزارش تصویری رویداد"}
                   </h2>
                 </div>
@@ -191,27 +191,27 @@ export default function AlbumDetail({
               )}
             </div>
 
-            {/* Active Video Player */}
-            <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-black shadow-2xl border border-white/10 mb-5">
-              <video
-                key={allVideos[activeVideoIndex]?.url}
-                controls
-                playsInline
-                poster={allVideos[activeVideoIndex]?.posterUrl}
-                className="w-full h-full object-cover"
-              >
-                <source src={allVideos[activeVideoIndex]?.url} type="video/mp4" />
-                مرورگر شما از پخش ویدیو پشتیبانی نمی‌کند.
-              </video>
-            </div>
+            {allVideos.length > 1 ? (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                {/* Active Video Player (Contained 7 cols) */}
+                <div className="lg:col-span-7 relative w-full aspect-video max-h-[380px] rounded-xl overflow-hidden bg-black shadow-xl border border-white/10">
+                  <video
+                    key={allVideos[activeVideoIndex]?.url}
+                    controls
+                    playsInline
+                    poster={allVideos[activeVideoIndex]?.posterUrl}
+                    className="w-full h-full object-contain bg-black"
+                  >
+                    <source src={allVideos[activeVideoIndex]?.url} type="video/mp4" />
+                    مرورگر شما از پخش ویدیو پشتیبانی نمی‌کند.
+                  </video>
+                </div>
 
-            {/* Multi-Video Playlist Selector */}
-            {allVideos.length > 1 && (
-              <div className="pt-4 border-t border-white/10">
-                <p className="text-xs text-gray-400 mb-3 font-medium">
-                  سایر ویدیوها و بخش‌های این گزارش:
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {/* Vertical Playlist Beside Video (5 cols) */}
+                <div className="lg:col-span-5 flex flex-col gap-2.5 max-h-[380px] overflow-y-auto pl-1">
+                  <p className="text-xs text-gray-400 font-semibold mb-0.5">
+                    فهرست ویدیوهای این گزارش ({allVideos.length.toLocaleString("fa-IR")} بخش):
+                  </p>
                   {allVideos.map((vid, idx) => {
                     const isActive = idx === activeVideoIndex;
                     return (
@@ -221,18 +221,18 @@ export default function AlbumDetail({
                         onClick={() => setActiveVideoIndex(idx)}
                         className={`flex items-center gap-3 p-2.5 rounded-xl border text-right transition-all cursor-pointer ${
                           isActive
-                            ? "bg-white/[0.08] border-[#c49a2c] text-white shadow-md"
+                            ? "bg-white/[0.1] border-[#c49a2c] text-white shadow-md"
                             : "bg-white/[0.03] border-white/10 hover:border-white/25 text-gray-300 hover:text-white"
                         }`}
                       >
-                        <div className="relative w-12 h-10 rounded-lg overflow-hidden shrink-0 bg-black/60 border border-white/10 flex items-center justify-center">
+                        <div className="relative w-14 h-10 rounded-lg overflow-hidden shrink-0 bg-black/60 border border-white/10 flex items-center justify-center">
                           <Image
                             src={vid.posterUrl}
                             alt={vid.title}
                             fill
                             unoptimized
-                            sizes="48px"
-                            className="object-cover opacity-65"
+                            sizes="56px"
+                            className="object-cover object-[50%_20%] opacity-65"
                           />
                           <Play
                             size={14}
@@ -240,9 +240,9 @@ export default function AlbumDetail({
                           />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="text-xs font-bold truncate">{vid.title}</p>
+                          <p className="text-xs font-bold leading-snug line-clamp-2">{vid.title}</p>
                           <span
-                            className={`text-[11px] ${
+                            className={`text-[11px] block mt-0.5 ${
                               isActive ? "text-[#e0b74c]" : "text-gray-400"
                             }`}
                           >
@@ -253,6 +253,20 @@ export default function AlbumDetail({
                     );
                   })}
                 </div>
+              </div>
+            ) : (
+              /* Single Video Centered & Contained */
+              <div className="max-w-3xl mx-auto relative w-full aspect-video max-h-[420px] rounded-xl overflow-hidden bg-black shadow-xl border border-white/10">
+                <video
+                  key={allVideos[0]?.url}
+                  controls
+                  playsInline
+                  poster={allVideos[0]?.posterUrl}
+                  className="w-full h-full object-contain bg-black"
+                >
+                  <source src={allVideos[0]?.url} type="video/mp4" />
+                  مرورگر شما از پخش ویدیو پشتیبانی نمی‌کند.
+                </video>
               </div>
             )}
           </div>
@@ -276,7 +290,7 @@ export default function AlbumDetail({
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 sm:gap-4">
           {photos.map((photo, index) => {
             const photoUrl = getMediaUrl(photo.image);
             const caption = photo.caption || `تصویر ${index + 1} از رویداد ${album.title}`;
@@ -293,7 +307,7 @@ export default function AlbumDetail({
                     onPhotoClick(index);
                   }
                 }}
-                className="group relative flex flex-col rounded-2xl overflow-hidden bg-white border border-gray-200/90 hover:border-[#c49a2c]/60 shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c49a2c]"
+                className="group relative flex flex-col rounded-xl overflow-hidden bg-white border border-gray-200/90 hover:border-[#c49a2c]/60 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c49a2c]"
               >
                 {/* Photo Container */}
                 <div className="relative w-full aspect-[4/3] overflow-hidden bg-gray-100">
@@ -302,28 +316,28 @@ export default function AlbumDetail({
                     alt={caption}
                     fill
                     unoptimized
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 20vw"
+                    className="object-cover object-[50%_20%] transition-transform duration-500 ease-out group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#060f1c]/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
                   {/* Photo Index Badge */}
-                  <span className="absolute top-3 right-3 z-10 px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-[#060f1c]/80 backdrop-blur-sm text-[#e0b74c] border border-white/10">
+                  <span className="absolute top-2 right-2 z-10 px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#060f1c]/80 backdrop-blur-sm text-[#e0b74c] border border-white/10">
                     {(index + 1).toLocaleString("fa-IR")} / {photos.length.toLocaleString("fa-IR")}
                   </span>
 
                   {/* Hover Zoom Icon */}
                   <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                    <div className="w-11 h-11 rounded-full bg-[#c49a2c] text-[#060f1c] flex items-center justify-center shadow-lg transform transition-transform group-hover:scale-110">
-                      <Maximize2 size={18} />
+                    <div className="w-9 h-9 rounded-full bg-[#c49a2c] text-[#060f1c] flex items-center justify-center shadow-lg transform transition-transform group-hover:scale-110">
+                      <Maximize2 size={15} />
                     </div>
                   </div>
                 </div>
 
                 {/* Caption Bar */}
                 {photo.caption && (
-                  <div className="p-4 flex-1 flex flex-col justify-center bg-white">
-                    <p className="text-xs sm:text-sm font-medium text-gray-700 group-hover:text-[#0a1628] transition-colors leading-relaxed line-clamp-2">
+                  <div className="p-2.5 sm:p-3 flex-1 flex flex-col justify-center bg-white">
+                    <p className="text-[11px] sm:text-xs font-medium text-gray-700 group-hover:text-[#0a1628] transition-colors leading-relaxed line-clamp-2">
                       {photo.caption}
                     </p>
                   </div>

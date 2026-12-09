@@ -255,8 +255,8 @@ export default function GalleryView({
   return (
     <div className="w-full bg-white text-[#0a1628]" dir="rtl">
       {selectedAlbum ? (
-        <section className="py-10 md:py-14 bg-gray-50/70 min-h-[600px]">
-          <div className="w-full px-4 sm:px-6 md:px-12 lg:px-16">
+        <section className="py-8 md:py-10 bg-gray-50/70 min-h-[600px]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-10 lg:px-12">
             <AlbumDetail
               album={selectedAlbum}
               onBack={handleBackToAlbums}
@@ -267,8 +267,8 @@ export default function GalleryView({
       ) : (
         <>
           {/* ── Editorial Control Bar (White Surface) ── */}
-          <section className="bg-white border-b border-gray-200/90 py-6 md:py-8">
-            <div className="w-full px-4 sm:px-6 md:px-12 lg:px-16 space-y-5">
+          <section className="bg-white border-b border-gray-200/90 py-5 md:py-6">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-10 lg:px-12 space-y-4">
               {/* Row 1: Mode Switcher + Search */}
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 {/* Segmented Tab Switcher */}
@@ -476,8 +476,8 @@ export default function GalleryView({
           </section>
 
           {/* ── Main Content Surface (Soft Light Gray) ── */}
-          <section className="py-10 md:py-14 bg-gray-50/70 min-h-[520px]">
-            <div className="w-full px-4 sm:px-6 md:px-12 lg:px-16">
+          <section className="py-8 md:py-10 bg-gray-50/70 min-h-[520px]">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-10 lg:px-12">
               {/* TAB 1: ALBUMS MODE */}
               {activeMainTab === "albums" && (
                 <div className="space-y-10">
