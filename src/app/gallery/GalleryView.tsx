@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   Search,
   Grid,
   Layers,
-  ExternalLink,
+  ArrowUpLeft,
   ZoomIn,
   Package,
   Wrench,
@@ -19,7 +20,6 @@ import {
   BookOpen,
   Camera,
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
 import type { Album } from "@/payload-types";
 import { getMediaUrl } from "@/lib/media";
 import AlbumCard from "@/components/sections/AlbumCard";
@@ -77,15 +77,8 @@ export default function GalleryView({
   items = [],
   initialAlbumSlug = null,
 }: GalleryViewProps) {
-  // Main Dual-Mode Tab state: 'albums' vs 'all-photos'
-  const [activeMainTab, setActiveMainTab] = useState<"albums" | "all-photos">(
-    initialAlbumSlug ? "albums" : "albums"
-  );
-
-  // Selected Album for detail view
-  const [selectedAlbumSlug, setSelectedAlbumSlug] = useState<string | null>(
-    initialAlbumSlug
-  );
+  const [activeMainTab, setActiveMainTab] = useState<"albums" | "all-photos">("albums");
+  const [selectedAlbumSlug, setSelectedAlbumSlug] = useState<string | null>(initialAlbumSlug);
 
   // Album category filter and search
   const [albumCategory, setAlbumCategory] = useState<string>("all");
@@ -100,20 +93,11 @@ export default function GalleryView({
   const [lightboxImages, setLightboxImages] = useState<LightboxImage[]>([]);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
-  // Sync selected album from initialAlbumSlug or browser popstate
-  useEffect(() => {
-    if (initialAlbumSlug) {
-      setSelectedAlbumSlug(initialAlbumSlug);
-      setActiveMainTab("albums");
-    }
-  }, [initialAlbumSlug]);
-
   const selectedAlbum = useMemo(() => {
     if (!selectedAlbumSlug) return null;
     return albums.find((a) => a.slug === selectedAlbumSlug) ?? null;
   }, [albums, selectedAlbumSlug]);
 
-  // Handle URL updates gracefully without reload
   const handleSelectAlbum = (album: Album) => {
     setSelectedAlbumSlug(album.slug);
     if (typeof window !== "undefined") {
@@ -121,7 +105,7 @@ export default function GalleryView({
       url.searchParams.set("album", album.slug);
       url.searchParams.delete("tab");
       window.history.pushState({}, "", url.toString());
-      window.scrollTo({ top: 300, behavior: "smooth" });
+      window.scrollTo({ top: 280, behavior: "smooth" });
     }
   };
 
@@ -161,7 +145,7 @@ export default function GalleryView({
     });
   }, [albums, albumCategory, albumSearch]);
 
-  // Dynamically compute category tabs from the actual incoming dataset
+  // Dynamically compute category tabs from incoming dataset
   const dynamicCategories = useMemo(() => {
     const map = new Map<string, { key: string; label: string; count: number }>();
 
@@ -265,253 +249,185 @@ export default function GalleryView({
     setLightboxIndex(index);
   };
 
-  const getCategoryBadgeColor = (category: string) => {
-    switch (category) {
-      case "products":
-      case "centrifugal":
-      case "piston":
-      case "gear":
-      case "multistage":
-        return "bg-amber-500/15 text-amber-800 border-amber-500/30";
-      case "workshop":
-        return "bg-blue-500/15 text-blue-800 border-blue-500/30";
-      case "projects":
-        return "bg-emerald-500/15 text-emerald-800 border-emerald-500/30";
-      case "company":
-      case "team":
-        return "bg-purple-500/15 text-purple-800 border-purple-500/30";
-      case "media-coverage":
-        return "bg-[#c49a2c]/20 text-[#c49a2c] border-[#c49a2c]/40";
-      default:
-        return "bg-gray-500/15 text-gray-800 border-gray-500/30";
-    }
-  };
+  const featuredAlbum = filteredAlbums[0] ?? null;
+  const secondaryAlbums = filteredAlbums.slice(1);
 
   return (
-    <div className="w-full bg-gradient-to-b from-[#060f1c] via-[#091526] to-[#040a14] py-10 md:py-16 text-white min-h-[600px]" dir="rtl">
-      <div className="w-full px-4 sm:px-6 md:px-12 lg:px-16 max-w-7xl mx-auto">
-        {/* If an album is selected, render AlbumDetail view directly */}
-        {selectedAlbum ? (
-          <AlbumDetail
-            album={selectedAlbum}
-            onBack={handleBackToAlbums}
-            onPhotoClick={openAlbumPhotoLightbox}
-          />
-        ) : (
-          <>
-            {/* Main Dual-Mode View Switcher Tabs */}
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-8 sm:mb-10 pb-6 border-b border-white/10">
-              <div className="flex items-center p-1.5 rounded-2xl bg-black/40 border border-[#c49a2c]/30 backdrop-blur-md w-full sm:w-auto shadow-xl">
-                <button
-                  type="button"
-                  onClick={() => handleSwitchTab("albums")}
-                  className={`flex-1 sm:flex-none flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl text-sm font-bold transition-all cursor-pointer ${
-                    activeMainTab === "albums"
-                      ? "bg-gradient-to-r from-[#c49a2c] to-[#e0b74c] text-[#060f1c] shadow-lg shadow-[#c49a2c]/20"
-                      : "text-gray-300 hover:text-white hover:bg-white/5"
-                  }`}
-                >
-                  <BookOpen size={18} />
-                  <span>رویدادها و گزارش‌ها (آلبوم‌ها)</span>
-                  <span
-                    className={`px-2 py-0.5 rounded-full text-xs font-extrabold ${
+    <div className="w-full bg-white text-[#0a1628]" dir="rtl">
+      {selectedAlbum ? (
+        <section className="py-10 md:py-14 bg-gray-50/70 min-h-[600px]">
+          <div className="w-full px-4 sm:px-6 md:px-12 lg:px-16">
+            <AlbumDetail
+              album={selectedAlbum}
+              onBack={handleBackToAlbums}
+              onPhotoClick={openAlbumPhotoLightbox}
+            />
+          </div>
+        </section>
+      ) : (
+        <>
+          {/* ── Editorial Control Bar (White Surface) ── */}
+          <section className="bg-white border-b border-gray-200/90 py-6 md:py-8">
+            <div className="w-full px-4 sm:px-6 md:px-12 lg:px-16 space-y-5">
+              {/* Row 1: Mode Switcher + Search */}
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                {/* Segmented Tab Switcher */}
+                <div className="inline-flex items-center p-1 rounded-xl bg-gray-100 border border-gray-200/80 w-full sm:w-auto">
+                  <button
+                    type="button"
+                    onClick={() => handleSwitchTab("albums")}
+                    className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                       activeMainTab === "albums"
-                        ? "bg-[#060f1c] text-[#e0b74c]"
-                        : "bg-white/10 text-gray-300"
+                        ? "bg-[#060f1c] text-white shadow-sm"
+                        : "text-gray-600 hover:text-[#0a1628]"
                     }`}
                   >
-                    {albums.length.toLocaleString("fa-IR")}
-                  </span>
-                </button>
+                    <BookOpen size={16} className={activeMainTab === "albums" ? "text-[#c49a2c]" : ""} />
+                    <span>رویدادها و گزارش‌ها</span>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold tabular-nums ${
+                        activeMainTab === "albums"
+                          ? "bg-[#c49a2c] text-[#060f1c]"
+                          : "bg-white text-gray-600 border border-gray-200"
+                      }`}
+                    >
+                      {albums.length.toLocaleString("fa-IR")}
+                    </span>
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={() => handleSwitchTab("all-photos")}
-                  className={`flex-1 sm:flex-none flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl text-sm font-bold transition-all cursor-pointer ${
-                    activeMainTab === "all-photos"
-                      ? "bg-gradient-to-r from-[#c49a2c] to-[#e0b74c] text-[#060f1c] shadow-lg shadow-[#c49a2c]/20"
-                      : "text-gray-300 hover:text-white hover:bg-white/5"
-                  }`}
-                >
-                  <ImageIcon size={18} />
-                  <span>آرشیو جامع تصاویر</span>
-                  <span
-                    className={`px-2 py-0.5 rounded-full text-xs font-extrabold ${
+                  <button
+                    type="button"
+                    onClick={() => handleSwitchTab("all-photos")}
+                    className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                       activeMainTab === "all-photos"
-                        ? "bg-[#060f1c] text-[#e0b74c]"
-                        : "bg-white/10 text-gray-300"
+                        ? "bg-[#060f1c] text-white shadow-sm"
+                        : "text-gray-600 hover:text-[#0a1628]"
                     }`}
                   >
-                    {items.length.toLocaleString("fa-IR")}
-                  </span>
-                </button>
-              </div>
-
-              {/* Mode Description Tag */}
-              <div className="text-xs text-gray-400 text-center sm:text-left">
-                {activeMainTab === "albums" ? (
-                  <span>گزارش‌های خبری مصور، بازدیدها و رویدادهای رسمی کارخانه</span>
-                ) : (
-                  <span>آرشیو کامل کلیه قطعات، تجهیزات، کارگاه و پروژه‌ها</span>
-                )}
-              </div>
-            </div>
-
-            {/* TAB 1: ALBUMS MODE */}
-            {activeMainTab === "albums" && (
-              <div className="space-y-8 animate-fadeIn">
-                {/* Album Filter Bar */}
-                <div className="flex flex-col md:flex-row items-center justify-between gap-4 p-4 rounded-2xl bg-white/[0.03] border border-white/10 backdrop-blur-md">
-                  {/* Category Pills */}
-                  <div className="flex items-center gap-2 overflow-x-auto w-full md:w-auto pb-1 scrollbar-none">
-                    {ALBUM_CATEGORY_FILTERS.map((cat) => {
-                      const isActive = albumCategory === cat.key;
-                      return (
-                        <button
-                          key={cat.key}
-                          type="button"
-                          onClick={() => setAlbumCategory(cat.key)}
-                          className={`shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                            isActive
-                              ? "bg-[#c49a2c] text-[#060f1c] shadow-md shadow-[#c49a2c]/20"
-                              : "bg-white/5 hover:bg-white/10 text-gray-300 border border-white/10"
-                          }`}
-                        >
-                          {cat.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {/* Album Search */}
-                  <div className="relative w-full md:w-72">
-                    <Search
-                      size={16}
-                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
-                    />
-                    <input
-                      type="text"
-                      value={albumSearch}
-                      onChange={(e) => setAlbumSearch(e.target.value)}
-                      placeholder="جستجو در گزارش‌ها و رویدادها..."
-                      className="w-full pl-9 pr-9 py-2 bg-black/40 hover:bg-black/60 focus:bg-black/80 border border-white/10 focus:border-[#c49a2c] rounded-xl text-xs text-white placeholder-gray-400 focus:outline-none transition-all"
-                    />
-                    {albumSearch && (
-                      <button
-                        type="button"
-                        onClick={() => setAlbumSearch("")}
-                        className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white p-1"
-                      >
-                        <X size={14} />
-                      </button>
-                    )}
-                  </div>
+                    <ImageIcon size={16} className={activeMainTab === "all-photos" ? "text-[#c49a2c]" : ""} />
+                    <span>آرشیو جامع تصاویر</span>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold tabular-nums ${
+                        activeMainTab === "all-photos"
+                          ? "bg-[#c49a2c] text-[#060f1c]"
+                          : "bg-white text-gray-600 border border-gray-200"
+                      }`}
+                    >
+                      {items.length.toLocaleString("fa-IR")}
+                    </span>
+                  </button>
                 </div>
 
-                {/* Albums Grid */}
-                {filteredAlbums.length > 0 ? (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-                    {filteredAlbums.map((album) => (
-                      <AlbumCard
-                        key={album.id}
-                        album={album}
-                        onSelect={handleSelectAlbum}
-                      />
-                    ))}
-                  </div>
-                ) : (
-                  <div className="py-20 text-center rounded-2xl bg-white/[0.02] border border-white/5">
-                    <BookOpen size={40} className="mx-auto text-gray-500 mb-3 opacity-50" />
-                    <p className="text-sm font-semibold text-gray-300">
-                      هیچ آلبومی با مشخصات جستجو شده یافت نشد.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAlbumCategory("all");
-                        setAlbumSearch("");
-                      }}
-                      className="mt-3 text-xs text-[#c49a2c] hover:underline"
-                    >
-                      نمایش همه آلبوم‌ها
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* TAB 2: ALL PHOTOS ARCHIVE MODE */}
-            {activeMainTab === "all-photos" && (
-              <div className="space-y-8 animate-fadeIn">
-                {/* Top Control Bar: Search & Dynamic Categories */}
-                <div className="rounded-2xl p-4 md:p-6 bg-white/[0.03] border border-white/10 backdrop-blur-md space-y-5">
-                  <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-                    {/* Search Input */}
-                    <div className="relative w-full md:w-80">
+                {/* Search + View Mode Controls */}
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
+                  {activeMainTab === "albums" ? (
+                    <div className="relative w-full sm:w-72">
                       <Search
-                        size={18}
+                        size={16}
                         className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
                       />
                       <input
                         type="text"
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        placeholder="جستجو در تصاویر، محصولات و پروژه‌ها..."
-                        className="w-full pl-9 pr-10 py-2.5 bg-black/40 hover:bg-black/60 focus:bg-black/80 border border-white/10 rounded-xl text-sm text-white placeholder-gray-400 focus:outline-none focus:border-[#c49a2c] focus:ring-1 focus:ring-[#c49a2c]/30 transition-all"
+                        value={albumSearch}
+                        onChange={(e) => setAlbumSearch(e.target.value)}
+                        placeholder="جستجو در گزارش‌ها و رویدادها..."
+                        className="w-full pl-9 pr-10 py-2.5 bg-gray-50 hover:bg-white focus:bg-white border border-gray-200 focus:border-[#c49a2c] rounded-xl text-xs sm:text-sm text-[#0a1628] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#c49a2c]/15 transition-all"
                       />
-                      {searchQuery && (
+                      {albumSearch && (
                         <button
                           type="button"
-                          onClick={() => setSearchQuery("")}
-                          className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white p-1 cursor-pointer"
+                          onClick={() => setAlbumSearch("")}
                           aria-label="پاک کردن جستجو"
+                          className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#0a1628] p-1 cursor-pointer"
                         >
                           <X size={14} />
                         </button>
                       )}
                     </div>
+                  ) : (
+                    <>
+                      <div className="relative w-full sm:w-72">
+                        <Search
+                          size={16}
+                          className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
+                        />
+                        <input
+                          type="text"
+                          value={searchQuery}
+                          onChange={(e) => setSearchQuery(e.target.value)}
+                          placeholder="جستجو در تصاویر، محصولات و پروژه‌ها..."
+                          className="w-full pl-9 pr-10 py-2.5 bg-gray-50 hover:bg-white focus:bg-white border border-gray-200 focus:border-[#c49a2c] rounded-xl text-xs sm:text-sm text-[#0a1628] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#c49a2c]/15 transition-all"
+                        />
+                        {searchQuery && (
+                          <button
+                            type="button"
+                            onClick={() => setSearchQuery("")}
+                            aria-label="پاک کردن جستجو"
+                            className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#0a1628] p-1 cursor-pointer"
+                          >
+                            <X size={14} />
+                          </button>
+                        )}
+                      </div>
 
-                    {/* View Mode Toggle & Total Counter */}
-                    <div className="flex items-center justify-between w-full md:w-auto gap-4">
-                      <span className="text-xs sm:text-sm text-gray-300 font-medium">
-                        نمایش <span className="font-bold text-[#e0b74c]">{filteredItems.length.toLocaleString("fa-IR")}</span> تصویر
-                      </span>
-
-                      <div className="flex items-center bg-black/40 p-1 rounded-xl border border-white/10">
+                      <div className="inline-flex items-center bg-gray-100 p-1 rounded-xl border border-gray-200/80 self-end sm:self-auto">
                         <button
                           type="button"
                           onClick={() => setViewMode("grid")}
-                          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                             viewMode === "grid"
-                              ? "bg-[#c49a2c] text-[#060f1c] shadow-sm"
-                              : "text-gray-400 hover:text-white"
+                              ? "bg-white text-[#0a1628] shadow-sm"
+                              : "text-gray-500 hover:text-[#0a1628]"
                           }`}
                           title="نمایش یکپارچه"
                         >
-                          <Grid size={14} />
-                          <span>آرشیو فشرده</span>
+                          <Grid size={14} className={viewMode === "grid" ? "text-[#c49a2c]" : ""} />
+                          <span>شبکه‌ای</span>
                         </button>
-
                         <button
                           type="button"
                           onClick={() => setViewMode("sections")}
-                          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                             viewMode === "sections"
-                              ? "bg-[#c49a2c] text-[#060f1c] shadow-sm"
-                              : "text-gray-400 hover:text-white"
+                              ? "bg-white text-[#0a1628] shadow-sm"
+                              : "text-gray-500 hover:text-[#0a1628]"
                           }`}
                           title="نمایش بخش‌بندی شده"
                         >
-                          <Layers size={14} />
+                          <Layers size={14} className={viewMode === "sections" ? "text-[#c49a2c]" : ""} />
                           <span>بخش‌بندی</span>
                         </button>
                       </div>
-                    </div>
-                  </div>
+                    </>
+                  )}
+                </div>
+              </div>
 
-                  {/* Dynamic Category Filter Tabs */}
-                  {viewMode === "grid" && (
-                    <div className="flex items-center gap-2 overflow-x-auto pb-1 pt-1 scrollbar-none border-t border-white/10">
+              {/* Row 2: Category Pills */}
+              {activeMainTab === "albums" ? (
+                <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+                  {ALBUM_CATEGORY_FILTERS.map((cat) => {
+                    const isActive = albumCategory === cat.key;
+                    return (
+                      <button
+                        key={cat.key}
+                        type="button"
+                        onClick={() => setAlbumCategory(cat.key)}
+                        className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer border ${
+                          isActive
+                            ? "bg-[#060f1c] text-white border-[#060f1c] shadow-sm"
+                            : "bg-white hover:bg-gray-50 text-gray-600 border-gray-200 hover:border-[#c49a2c]/50"
+                        }`}
+                      >
+                        {cat.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                viewMode === "grid" && (
+                  <div className="flex items-center justify-between gap-4 flex-wrap">
+                    <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
                       {dynamicCategories.map((tab) => {
                         const IconComponent = CATEGORY_ICON_MAP[tab.key] || Tag;
                         const isActive = activeCategory === tab.key;
@@ -521,22 +437,22 @@ export default function GalleryView({
                             key={tab.key}
                             type="button"
                             onClick={() => setActiveCategory(tab.key)}
-                            className={`shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                            className={`shrink-0 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer border ${
                               isActive
-                                ? "bg-[#c49a2c] text-[#060f1c] shadow-md shadow-[#c49a2c]/20 scale-[1.02]"
-                                : "bg-white/5 hover:bg-white/10 text-gray-300 border border-white/10"
+                                ? "bg-[#060f1c] text-white border-[#060f1c] shadow-sm"
+                                : "bg-white hover:bg-gray-50 text-gray-600 border-gray-200 hover:border-[#c49a2c]/50"
                             }`}
                           >
                             <IconComponent
-                              size={15}
-                              className={isActive ? "text-[#060f1c]" : "text-[#c49a2c]"}
+                              size={13}
+                              className={isActive ? "text-[#c49a2c]" : "text-gray-400"}
                             />
                             <span>{tab.label}</span>
                             <span
-                              className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                              className={`px-1.5 py-0.5 rounded-full text-[10px] font-extrabold tabular-nums ${
                                 isActive
-                                  ? "bg-[#060f1c] text-[#e0b74c]"
-                                  : "bg-white/10 text-gray-300"
+                                  ? "bg-[#c49a2c] text-[#060f1c]"
+                                  : "bg-gray-100 text-gray-600"
                               }`}
                             >
                               {tab.count.toLocaleString("fa-IR")}
@@ -545,117 +461,261 @@ export default function GalleryView({
                         );
                       })}
                     </div>
-                  )}
-                </div>
 
-                {/* ARCHIVE CONTENT: GRID OR SECTIONS */}
-                {viewMode === "grid" ? (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-4 sm:gap-6">
-                    {filteredItems.map((item, index) => (
-                      <div
-                        key={item.id}
-                        onClick={() => openArchiveLightbox(index)}
-                        role="button"
-                        tabIndex={0}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter" || e.key === " ") {
-                            e.preventDefault();
-                            openArchiveLightbox(index);
-                          }
-                        }}
-                        className="group relative flex flex-col rounded-2xl overflow-hidden bg-gradient-to-b from-[#0e1c31] to-[#07111e] border border-white/10 hover:border-[#c49a2c]/60 transition-all duration-300 hover:shadow-xl hover:shadow-[#c49a2c]/10 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c49a2c]"
-                      >
-                        <div className="relative w-full aspect-square overflow-hidden bg-black/40">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={item.thumbnailUrl || item.imageUrl}
-                            alt={item.alt || item.title}
-                            className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                            loading="lazy"
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity" />
+                    <span className="text-xs text-gray-500 font-medium">
+                      نمایش{" "}
+                      <strong className="text-[#0a1628] font-extrabold">
+                        {filteredItems.length.toLocaleString("fa-IR")}
+                      </strong>{" "}
+                      تصویر
+                    </span>
+                  </div>
+                )
+              )}
+            </div>
+          </section>
 
-                          {/* Hover Overlay Zoom Icon */}
-                          <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-black/30 backdrop-blur-[2px]">
-                            <div className="w-10 h-10 rounded-full bg-[#c49a2c] text-[#060f1c] flex items-center justify-center shadow-lg transform transition-transform group-hover:scale-110">
-                              <ZoomIn size={18} />
+          {/* ── Main Content Surface (Soft Light Gray) ── */}
+          <section className="py-10 md:py-14 bg-gray-50/70 min-h-[520px]">
+            <div className="w-full px-4 sm:px-6 md:px-12 lg:px-16">
+              {/* TAB 1: ALBUMS MODE */}
+              {activeMainTab === "albums" && (
+                <div className="space-y-10">
+                  {filteredAlbums.length > 0 ? (
+                    <>
+                      {/* Featured Lead Album (Full-Width Horizontal Editorial Card) */}
+                      {featuredAlbum && (
+                        <div>
+                          <div className="mb-4 flex items-center justify-between gap-2">
+                            <div className="inline-flex items-center gap-2 text-xs font-bold text-[#c49a2c]">
+                              <span className="w-2 h-2 rounded-full bg-[#c49a2c]" />
+                              <span>گزارش و رویداد برگزیده</span>
                             </div>
                           </div>
-
-                          {/* Top Category Badge */}
-                          <span className="absolute top-2.5 right-2.5 z-10 px-2 py-0.5 rounded-md text-[10px] font-bold bg-black/70 backdrop-blur-md text-[#e0b74c] border border-white/10">
-                            {item.categoryLabel}
-                          </span>
+                          <AlbumCard
+                            album={featuredAlbum}
+                            onSelect={handleSelectAlbum}
+                            featured
+                          />
                         </div>
+                      )}
 
-                        {/* Caption Bar */}
-                        <div className="p-3 flex-1 flex flex-col justify-between gap-2">
-                          <p className="text-xs font-semibold text-gray-200 group-hover:text-[#c49a2c] transition-colors leading-relaxed line-clamp-2">
-                            {item.title}
-                          </p>
-                          {item.sourceTitle && (
-                            <p className="text-[11px] text-gray-400 truncate">
-                              {item.sourceTitle}
+                      {/* Additional Albums Grid */}
+                      {secondaryAlbums.length > 0 && (
+                        <div>
+                          <div className="mb-5 flex items-center gap-2">
+                            <span className="w-2 h-2 rounded-full bg-[#c49a2c]" />
+                            <h2 className="text-lg font-black text-[#0a1628]">
+                              سایر آلبوم‌ها و رویدادها
+                            </h2>
+                          </div>
+                          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            {secondaryAlbums.map((album) => (
+                              <AlbumCard
+                                key={album.id}
+                                album={album}
+                                onSelect={handleSelectAlbum}
+                              />
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Subtle bridge CTA to All Photos Archive */}
+                      {items.length > 0 && (
+                        <div className="pt-6 border-t border-gray-200/80 flex flex-col sm:flex-row items-center justify-between gap-4">
+                          <div>
+                            <h3 className="text-sm sm:text-base font-extrabold text-[#0a1628]">
+                              به دنبال تصاویر محصولات، خطوط تولید و پروژه‌ها هستید؟
+                            </h3>
+                            <p className="text-xs text-gray-500 mt-1">
+                              تمامی {items.length.toLocaleString("fa-IR")} تصویر ثبت‌شده در آرشیو جامع قابل جستجو و بزرگ‌نمایی هستند.
                             </p>
-                          )}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleSwitchTab("all-photos")}
+                            className="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-[#060f1c] text-[#0a1628] hover:text-white border border-gray-200 hover:border-[#060f1c] text-xs sm:text-sm font-bold shadow-sm transition-all cursor-pointer"
+                          >
+                            <ImageIcon size={15} className="text-[#c49a2c]" />
+                            <span>مشاهده آرشیو جامع تصاویر</span>
+                          </button>
                         </div>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  /* Sectioned View */
-                  <div className="space-y-12">
-                    {sectionedGroups.map((group) => (
-                      <div key={group.key} className="space-y-4">
-                        <div className="flex items-center gap-3 pb-3 border-b border-white/10">
-                          <h3 className="text-lg font-bold text-white">
-                            {group.label}
-                          </h3>
-                          <span className="text-xs bg-[#c49a2c]/20 text-[#e0b74c] px-2.5 py-0.5 rounded-full font-bold">
-                            {group.items.length.toLocaleString("fa-IR")} تصویر
-                          </span>
-                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <div className="py-16 text-center rounded-2xl bg-white border border-gray-200/80 shadow-sm">
+                      <BookOpen size={36} className="mx-auto text-gray-300 mb-3" />
+                      <p className="text-sm font-bold text-[#0a1628]">
+                        هیچ آلبومی با مشخصات جستجو شده یافت نشد.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAlbumCategory("all");
+                          setAlbumSearch("");
+                        }}
+                        className="mt-3 px-4 py-2 rounded-lg bg-[#060f1c] hover:bg-[#c49a2c] text-white hover:text-[#060f1c] text-xs font-bold transition-colors cursor-pointer"
+                      >
+                        نمایش همه آلبوم‌ها
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
 
-                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-4 sm:gap-6">
-                          {group.items.map((item) => {
-                            const globalIndex = filteredItems.findIndex((it) => it.id === item.id);
-                            return (
-                              <div
-                                key={item.id}
-                                onClick={() => openArchiveLightbox(globalIndex >= 0 ? globalIndex : 0)}
-                                role="button"
-                                tabIndex={0}
-                                className="group relative flex flex-col rounded-2xl overflow-hidden bg-gradient-to-b from-[#0e1c31] to-[#07111e] border border-white/10 hover:border-[#c49a2c]/60 transition-all duration-300 hover:shadow-xl hover:shadow-[#c49a2c]/10 cursor-pointer"
-                              >
-                                <div className="relative w-full aspect-square overflow-hidden bg-black/40">
-                                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                                  <img
-                                    src={item.thumbnailUrl || item.imageUrl}
-                                    alt={item.alt || item.title}
-                                    className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                                    loading="lazy"
-                                  />
-                                </div>
-                                <div className="p-3">
-                                  <p className="text-xs font-semibold text-gray-200 group-hover:text-[#c49a2c] transition-colors leading-relaxed line-clamp-2">
-                                    {item.title}
-                                  </p>
-                                </div>
+              {/* TAB 2: ALL PHOTOS ARCHIVE MODE */}
+              {activeMainTab === "all-photos" && (
+                <div>
+                  {filteredItems.length === 0 ? (
+                    <div className="py-16 text-center rounded-2xl bg-white border border-gray-200/80 shadow-sm">
+                      <ImageIcon size={36} className="mx-auto text-gray-300 mb-3" />
+                      <p className="text-sm font-bold text-[#0a1628]">
+                        تصویری مطابق با فیلتر انتخابی یافت نشد.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveCategory("all");
+                          setSearchQuery("");
+                        }}
+                        className="mt-3 px-4 py-2 rounded-lg bg-[#060f1c] hover:bg-[#c49a2c] text-white hover:text-[#060f1c] text-xs font-bold transition-colors cursor-pointer"
+                      >
+                        بازنشانی فیلترها
+                      </button>
+                    </div>
+                  ) : viewMode === "grid" ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
+                      {filteredItems.map((item, index) => (
+                        <div
+                          key={item.id}
+                          onClick={() => openArchiveLightbox(index)}
+                          role="button"
+                          tabIndex={0}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              openArchiveLightbox(index);
+                            }
+                          }}
+                          className="group relative flex flex-col rounded-2xl overflow-hidden bg-white border border-gray-200/90 hover:border-[#c49a2c]/60 shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c49a2c]"
+                        >
+                          <div className="relative w-full aspect-[4/3] overflow-hidden bg-gray-100">
+                            <Image
+                              src={item.thumbnailUrl || item.imageUrl}
+                              alt={item.alt || item.title}
+                              fill
+                              unoptimized
+                              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                              className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-[#060f1c]/55 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+
+                            {/* Hover Zoom Icon */}
+                            <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                              <div className="w-10 h-10 rounded-full bg-[#c49a2c] text-[#060f1c] flex items-center justify-center shadow-lg transform transition-transform group-hover:scale-110">
+                                <ZoomIn size={18} />
                               </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-          </>
-        )}
-      </div>
+                            </div>
 
-      {/* Shared Lightbox Component */}
+                            {/* Category Badge */}
+                            <span className="absolute top-3 right-3 z-10 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/95 text-[#0a1628] shadow-sm">
+                              {item.categoryLabel}
+                            </span>
+                          </div>
+
+                          {/* Caption Bar */}
+                          <div className="p-4 flex-1 flex flex-col justify-between gap-2 bg-white">
+                            <p className="text-xs sm:text-sm font-bold text-[#0a1628] group-hover:text-[#c49a2c] transition-colors leading-relaxed line-clamp-2">
+                              {item.title}
+                            </p>
+                            <div className="flex items-center justify-between gap-2 pt-2 border-t border-gray-100">
+                              <span className="text-[11px] text-gray-500 truncate">
+                                {item.sourceTitle || item.categoryLabel}
+                              </span>
+                              {item.sourceLink && (
+                                <Link
+                                  href={item.sourceLink}
+                                  onClick={(e) => e.stopPropagation()}
+                                  aria-label={`مشاهده ${item.sourceTitle || item.title}`}
+                                  className="shrink-0 inline-flex items-center gap-1 text-[11px] font-bold text-[#c49a2c] hover:text-[#0a1628] transition-colors"
+                                >
+                                  <span>مشاهده</span>
+                                  <ArrowUpLeft size={12} />
+                                </Link>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    /* Sectioned View */
+                    <div className="space-y-12">
+                      {sectionedGroups.map((group) => (
+                        <div key={group.key} className="space-y-5">
+                          <div className="flex items-center gap-3 pb-3 border-b border-gray-200">
+                            <span className="w-2 h-2 rounded-full bg-[#c49a2c]" />
+                            <h2 className="text-lg font-black text-[#0a1628]">
+                              {group.label}
+                            </h2>
+                            <span className="text-xs bg-[#060f1c] text-[#e0b74c] px-2.5 py-0.5 rounded-full font-bold tabular-nums">
+                              {group.items.length.toLocaleString("fa-IR")} تصویر
+                            </span>
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
+                            {group.items.map((item) => {
+                              const globalIndex = filteredItems.findIndex(
+                                (it) => it.id === item.id
+                              );
+                              return (
+                                <div
+                                  key={item.id}
+                                  onClick={() =>
+                                    openArchiveLightbox(globalIndex >= 0 ? globalIndex : 0)
+                                  }
+                                  role="button"
+                                  tabIndex={0}
+                                  onKeyDown={(e) => {
+                                    if (e.key === "Enter" || e.key === " ") {
+                                      e.preventDefault();
+                                      openArchiveLightbox(globalIndex >= 0 ? globalIndex : 0);
+                                    }
+                                  }}
+                                  className="group relative flex flex-col rounded-2xl overflow-hidden bg-white border border-gray-200/90 hover:border-[#c49a2c]/60 shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c49a2c]"
+                                >
+                                  <div className="relative w-full aspect-[4/3] overflow-hidden bg-gray-100">
+                                    <Image
+                                      src={item.thumbnailUrl || item.imageUrl}
+                                      alt={item.alt || item.title}
+                                      fill
+                                      unoptimized
+                                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                                      className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                                    />
+                                  </div>
+                                  <div className="p-4 bg-white">
+                                    <p className="text-xs sm:text-sm font-bold text-[#0a1628] group-hover:text-[#c49a2c] transition-colors leading-relaxed line-clamp-2">
+                                      {item.title}
+                                    </p>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </section>
+        </>
+      )}
+
+      {/* Shared Lightbox Component (Dark modal for optimal photo viewing) */}
       <ImageLightbox
         images={lightboxImages}
         initialIndex={lightboxIndex ?? 0}
