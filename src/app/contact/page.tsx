@@ -100,6 +100,7 @@ export default async function ContactPage() {
         closes: "17:00",
       },
     ],
+    sameAs: [COMPANY.social.instagram.url],
     url: SITE_URL,
   };
 

@@ -18,6 +18,7 @@ import {
   Navigation,
   ArrowUpRight,
 } from "lucide-react";
+import InstagramIcon from "@/components/ui/InstagramIcon";
 import { COMPANY } from "@/lib/constants";
 import PhoneNumber from "@/components/ui/PhoneNumber";
 
@@ -33,6 +34,7 @@ interface ContactDirectoryProps {
   postalCode?: string | null;
   ceoName?: string | null;
   ceoMobile?: string | null;
+  instagramUrl?: string | null;
 }
 
 export default function ContactDirectory(props: ContactDirectoryProps) {
@@ -59,6 +61,7 @@ export default function ContactDirectory(props: ContactDirectoryProps) {
   const salesEmail = props.salesEmail || COMPANY.emails.sales.address;
   const supportEmail = props.supportEmail || COMPANY.emails.support.address;
   const infoEmail = props.email || COMPANY.emails.info.address;
+  const instagramUrl = props.instagramUrl || COMPANY.social.instagram.url;
 
   const emailChannels = [
     {
@@ -400,6 +403,43 @@ export default function ContactDirectory(props: ContactDirectoryProps) {
               <p className="text-[11px] text-gray-400 leading-relaxed">
                 * بازدید حضوری از سالن‌های ماشین‌کاری سنگین و خطوط تست هیدرولیکی نیازمند هماهنگی قبلی جهت صدور برگه تردد شهرک صنعتی می‌باشد.
               </p>
+            </div>
+
+            {/* Official Instagram Channel */}
+            <div className="p-4 bg-white rounded-xl border border-gray-200/80 hover:border-[#c49a2c]/60 shadow-sm transition-colors space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-[#060f1c] text-[#c49a2c] flex items-center justify-center shrink-0">
+                    <InstagramIcon size={18} />
+                  </div>
+                  <div>
+                    <span className="text-[11px] text-gray-400 block">
+                      شبکه اجتماعی رسمی شرکت
+                    </span>
+                    <span className="text-sm font-extrabold text-[#0a1628] block">
+                      {COMPANY.social.instagram.label} هزاره کالا
+                    </span>
+                  </div>
+                </div>
+                <span
+                  className="text-xs font-sans font-bold text-[#0a1628] bg-gray-100 px-2.5 py-1 rounded-lg"
+                  dir="ltr"
+                >
+                  {COMPANY.social.instagram.handle}
+                </span>
+              </div>
+
+              <a
+                href={instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={COMPANY.social.instagram.ariaLabel}
+                className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-[#060f1c] hover:bg-[#c49a2c] text-white hover:text-black font-bold text-xs transition-colors shadow-sm"
+              >
+                <InstagramIcon size={14} />
+                <span>مشاهده صفحه اینستاگرام</span>
+                <ArrowUpRight size={13} />
+              </a>
             </div>
           </div>
 

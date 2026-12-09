@@ -71,6 +71,14 @@ export const COMPANY = {
   workingHours: "شنبه تا پنجشنبه — ۸:۰۰ الی ۱۷:۰۰",
   workingDays: "شنبه تا پنجشنبه",
   workingHoursTime: "۸:۰۰ الی ۱۷:۰۰",
+  social: {
+    instagram: {
+      url: "https://www.instagram.com/hezarehkala",
+      handle: "@hezarehkala",
+      label: "اینستاگرام",
+      ariaLabel: "صفحه رسمی اینستاگرام هزاره کالا (@hezarehkala)",
+    },
+  },
 } as const;
 
 /* ── Default Industrial Products Catalog ── */

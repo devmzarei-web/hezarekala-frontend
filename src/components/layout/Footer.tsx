@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Phone, Mail, MapPin, ChevronLeft, Printer, User, ShieldCheck } from "lucide-react";
+import InstagramIcon from "@/components/ui/InstagramIcon";
 import type { Settings } from "@/payload-types";
 import { getMediaUrl } from "@/lib/media";
 import { COMPANY } from "@/lib/constants";
@@ -235,6 +236,26 @@ export default function Footer({ settings }: FooterProps) {
                 </a>
               </div>
             </div>
+
+            {/* Official Instagram */}
+            <a
+              href={COMPANY.social.instagram.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={COMPANY.social.instagram.ariaLabel}
+              className="group flex items-center justify-between gap-2 text-xs bg-white/[0.03] hover:bg-white/[0.06] px-2.5 py-1.5 rounded-lg border border-white/5 hover:border-[#c49a2c]/40 transition-colors"
+            >
+              <span className="text-gray-400 group-hover:text-gray-200 flex items-center gap-1.5 text-[11px] transition-colors">
+                <InstagramIcon size={12} className="text-[#c49a2c]" />
+                {COMPANY.social.instagram.label} رسمی:
+              </span>
+              <span
+                className="text-gray-200 group-hover:text-[#c49a2c] font-sans font-bold transition-colors"
+                dir="ltr"
+              >
+                {COMPANY.social.instagram.handle}
+              </span>
+            </a>
 
             {/* Address & Postal Code */}
             <div className="text-[11px] text-gray-400 flex items-start gap-1.5 pt-0.5">
