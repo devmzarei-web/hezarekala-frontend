@@ -773,7 +773,22 @@ export interface Album {
   category: 'media-coverage' | 'workshop' | 'exhibition' | 'milestone' | 'other';
   coverImage: string | Media;
   summary: string;
-  description?: any;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  description?: string | null;
   videoUrl?: string | null;
   videoPoster?: (string | null) | Media;
   videos?: AlbumVideoItem[] | null;

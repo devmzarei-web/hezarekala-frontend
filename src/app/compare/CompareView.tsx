@@ -307,7 +307,7 @@ export default function CompareView({
                     <ExternalLink size={13} />
                   </Link>
                   <Link
-                    href={`/contact?product=${encodeURIComponent(prod.slug)}`}
+                    href={`/contact?title=${encodeURIComponent(prod.title)}#contact-form`}
                     className="flex-1 inline-flex items-center justify-center gap-1.5 bg-[#c49a2c] hover:bg-[#d4a82c] text-black py-2.5 rounded-xl font-bold text-xs transition-colors shadow-sm"
                   >
                     <Phone size={13} />
@@ -333,7 +333,7 @@ export default function CompareView({
                     <div className="flex items-center justify-center gap-2">
                       <span className="truncate max-w-[180px]">{product1?.title}</span>
                       <Link
-                        href={`/contact?product=${encodeURIComponent(product1?.slug || "")}`}
+                        href={`/contact?title=${encodeURIComponent(product1?.title || "")}#contact-form`}
                         className="bg-[#c49a2c] hover:bg-[#d4a82c] text-black px-2 py-1 rounded-lg text-[10px] font-extrabold shrink-0"
                         title="استعلام"
                       >
@@ -345,7 +345,7 @@ export default function CompareView({
                     <div className="flex items-center justify-center gap-2">
                       <span className="truncate max-w-[180px]">{product2?.title}</span>
                       <Link
-                        href={`/contact?product=${encodeURIComponent(product2?.slug || "")}`}
+                        href={`/contact?title=${encodeURIComponent(product2?.title || "")}#contact-form`}
                         className="bg-[#c49a2c] hover:bg-[#d4a82c] text-black px-2 py-1 rounded-lg text-[10px] font-extrabold shrink-0"
                         title="استعلام"
                       >

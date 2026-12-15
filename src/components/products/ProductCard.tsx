@@ -29,7 +29,10 @@ export default function ProductCard({ product }: ProductCardProps) {
   const priceAvailable = isPriceAvailable(product);
   const formattedPrice = priceAvailable ? formatPriceWithUnit(product.price, product.priceUnit) : "";
 
-  const inquiryUrl = `/contact?product=${encodeURIComponent(product.slug)}`;
+  const inquiryParams = new URLSearchParams({ title: product.title });
+  if (product.productCode) inquiryParams.set("code", product.productCode);
+  if (priceAvailable && formattedPrice) inquiryParams.set("price", formattedPrice);
+  const inquiryUrl = `/contact?${inquiryParams.toString()}#contact-form`;
   const whatsappMessage = priceAvailable
     ? `سلام، درخواست خرید و صدور پیش‌فاکتور برای محصول «${product.title}» ${product.productCode ? `(کد: ${product.productCode})` : ""} با قیمت ${formattedPrice} دارم.`
     : `سلام، درخواست استعلام قیمت و مشاوره فنی برای محصول «${product.title}» دارم.`;

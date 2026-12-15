@@ -8,6 +8,7 @@ import Footer from "@/components/layout/Footer";
 import RichTextRenderer from "@/components/ui/RichTextRenderer";
 import BreadcrumbSchema from "@/components/ui/BreadcrumbSchema";
 import ProductGallery from "@/components/sections/ProductGallery";
+import ProductInquiryButton from "@/components/products/ProductInquiryButton";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -95,7 +96,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       : product.title;
   const productUrl = `${SITE_URL}/products/${product.slug}`;
   const categoryLabel = getProductCategoryLabel(product.category) || "تجهیزات صنعتی";
-  const inquiryUrl = `/contact?product=${encodeURIComponent(product.slug)}`;
+  const productPageUrl = `${SITE_URL}/products/${product.slug}`;
 
   const priceAvailable = isPriceAvailable(product);
   const formattedPrice = priceAvailable ? formatPriceWithUnit(product.price, product.priceUnit) : "";
@@ -255,13 +256,17 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
             {/* Action Bar */}
             <div className="flex flex-wrap items-center gap-3">
-              <Link
-                href={inquiryUrl}
-                className="inline-flex items-center gap-2 bg-[#c49a2c] hover:bg-[#d4a82c] text-black px-6 py-3 rounded-xl font-bold text-sm transition-all hover:shadow-lg hover:shadow-[#c49a2c]/20"
-              >
-                {priceAvailable ? <ShoppingBag size={16} /> : <Phone size={16} />}
-                <span>{priceAvailable ? "سفارش و صدور پیش‌فاکتور" : "استعلام قیمت و مشاوره فنی"}</span>
-              </Link>
+              <ProductInquiryButton
+                product={{
+                  title: product.title,
+                  productCode: product.productCode,
+                  formattedPrice: priceAvailable ? formattedPrice : null,
+                  url: productPageUrl,
+                }}
+                priceAvailable={priceAvailable}
+                label={priceAvailable ? "سفارش و صدور پیش‌فاکتور" : "استعلام قیمت و مشاوره فنی"}
+                className="inline-flex items-center gap-2 bg-[#c49a2c] hover:bg-[#d4a82c] text-black px-6 py-3 rounded-xl font-bold text-sm transition-all hover:shadow-lg hover:shadow-[#c49a2c]/20 cursor-pointer"
+              />
               <a
                 href={whatsappUrl}
                 target="_blank"
@@ -457,13 +462,17 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
                   {/* دکمه‌های اقدام سریع */}
                   <div className="pt-2 space-y-2">
-                    <Link
-                      href={inquiryUrl}
-                      className="flex items-center justify-center gap-2 w-full text-center bg-[#c49a2c] hover:bg-[#d4a82c] text-black py-3 rounded-xl font-bold transition-all hover:shadow-lg hover:shadow-[#c49a2c]/20 text-xs sm:text-sm"
-                    >
-                      {priceAvailable ? <ShoppingBag size={16} /> : <Phone size={16} />}
-                      <span>{priceAvailable ? "درخواست خرید و صدور پیش‌فاکتور" : "استعلام قیمت و صدور پیش‌فاکتور"}</span>
-                    </Link>
+                    <ProductInquiryButton
+                      product={{
+                        title: product.title,
+                        productCode: product.productCode,
+                        formattedPrice: priceAvailable ? formattedPrice : null,
+                        url: productPageUrl,
+                      }}
+                      priceAvailable={priceAvailable}
+                      label={priceAvailable ? "درخواست خرید و صدور پیش‌فاکتور" : "استعلام قیمت و صدور پیش‌فاکتور"}
+                      className="flex items-center justify-center gap-2 w-full text-center bg-[#c49a2c] hover:bg-[#d4a82c] text-black py-3 rounded-xl font-bold transition-all hover:shadow-lg hover:shadow-[#c49a2c]/20 text-xs sm:text-sm cursor-pointer"
+                    />
 
                     <a
                       href={whatsappUrl}

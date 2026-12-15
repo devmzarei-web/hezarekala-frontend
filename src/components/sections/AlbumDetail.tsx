@@ -5,6 +5,7 @@ import Image from "next/image";
 import { ArrowRight, Calendar, Camera, Video, Maximize2, Play } from "lucide-react";
 import type { Album } from "@/payload-types";
 import { getMediaUrl } from "@/lib/media";
+import RichTextRenderer, { hasRichTextContent } from "@/components/ui/RichTextRenderer";
 
 interface AlbumDetailProps {
   album: Album;
@@ -91,6 +92,13 @@ export default function AlbumDetail({
 
   const [activeVideoIndex, setActiveVideoIndex] = useState(0);
 
+  const hasRichText = hasRichTextContent(album.content);
+  const legacyParagraphs = (album.description || "")
+    .replace(/\r\n/g, "\n")
+    .split(/\n+/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
   return (
     <div className="w-full text-right space-y-10">
       {/* Top Back Navigation Bar */}
@@ -140,25 +148,37 @@ export default function AlbumDetail({
           )}
         </div>
 
-        <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-[#0a1628] leading-snug mb-6">
-          {album.title}
-        </h1>
+        <div className="max-w-4xl">
+          <h1 className="text-2xl sm:text-3xl lg:text-[2.1rem] font-black text-[#0a1628] leading-[1.5] mb-5">
+            {album.title}
+          </h1>
 
-        <div className="p-4 sm:p-5 rounded-xl bg-amber-50/50 border border-[#c49a2c]/25 border-r-4 border-r-[#c49a2c] mb-6">
-          <p className="text-xs sm:text-sm md:text-base text-[#0a1628] font-semibold leading-loose text-justify [text-align-last:right]">
+          {/* Lead / Summary */}
+          <p className="text-base sm:text-lg text-gray-700 leading-[2.1] font-medium border-r-[3px] border-[#c49a2c] pr-4 sm:pr-5">
             {album.summary}
           </p>
         </div>
 
-        {album.description && (
-          <div className="pt-6 border-t border-gray-100">
-            <h2 className="text-xs font-bold text-[#c49a2c] mb-3 flex items-center gap-2">
+        {(hasRichText || legacyParagraphs.length > 0) && (
+          <div className="mt-8 pt-8 border-t border-gray-100">
+            <div className="flex items-center gap-2 mb-5">
               <span className="w-2 h-2 rounded-full bg-[#c49a2c]" />
-              <span>شرح و گزارش تفصیلی رویداد</span>
-            </h2>
-            <div className="text-xs sm:text-sm md:text-base text-gray-600 leading-loose text-justify [text-align-last:right] space-y-4">
-              <p>{album.description}</p>
+              <h2 className="text-xs sm:text-sm font-extrabold text-[#c49a2c] tracking-wide">
+                شرح و گزارش تفصیلی رویداد
+              </h2>
             </div>
+
+            <article className="max-w-4xl text-sm sm:text-[15px] md:text-base">
+              {hasRichText ? (
+                <RichTextRenderer content={album.content} />
+              ) : (
+                legacyParagraphs.map((para, idx) => (
+                  <p key={idx} className="mb-5 text-gray-700 leading-[2] text-justify">
+                    {para}
+                  </p>
+                ))
+              )}
+            </article>
           </div>
         )}
       </div>
