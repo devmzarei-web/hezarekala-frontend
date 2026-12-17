@@ -160,7 +160,7 @@ export default async function PostPage({
         {/* Editorial Dark Navy Hero */}
         <section className="relative bg-[#0a1628] pt-24 pb-16 md:pt-32 md:pb-20 overflow-hidden">
           <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-l from-[#c49a2c] via-[#e5c158] to-transparent" />
-          <div className="w-full px-5 sm:px-8 md:px-12 lg:px-16 max-w-4xl mx-auto">
+          <div className="w-full px-5 sm:px-8 md:px-12 lg:px-16 max-w-6xl mx-auto">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
               <Link
                 href="/blog"
@@ -218,7 +218,7 @@ export default async function PostPage({
 
         {/* Featured Image (when available) */}
         {imageUrl && (
-          <section className="w-full px-5 sm:px-8 md:px-12 lg:px-16 max-w-5xl mx-auto -mt-10 relative z-10">
+          <section className="w-full px-5 sm:px-8 md:px-12 lg:px-16 max-w-6xl mx-auto -mt-10 relative z-10">
             <img
               src={imageUrl}
               alt={imageAlt}
@@ -229,7 +229,7 @@ export default async function PostPage({
 
         {/* Main Content + Media Sources + Event Gallery/Videos */}
         <section className="py-12 md:py-16">
-          <div className="w-full px-5 sm:px-8 md:px-12 lg:px-16 max-w-4xl mx-auto">
+          <div className="w-full px-5 sm:px-8 md:px-12 lg:px-16 max-w-6xl mx-auto">
             <div className="prose prose-lg max-w-none text-gray-800 leading-9 text-justify">
               <RichTextRenderer content={post.content} />
             </div>
@@ -258,7 +258,7 @@ export default async function PostPage({
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
                   {outlets.map((outlet, idx) => {
                     const logoUrl = outlet.logo ? getMediaUrl(outlet.logo) : "";
                     const domain = getHostnameLabel(outlet.url);
