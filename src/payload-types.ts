@@ -77,10 +77,10 @@ export interface Config {
     posts: Post;
     projects: Project;
     gallery: Gallery;
-    albums: Album;
     team: Team;
     'home-sections': HomeSection;
     certificates: Certificate;
+    albums: Album;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -101,6 +101,7 @@ export interface Config {
     team: TeamSelect<false> | TeamSelect<true>;
     'home-sections': HomeSectionsSelect<false> | HomeSectionsSelect<true>;
     certificates: CertificatesSelect<false> | CertificatesSelect<true>;
+    albums: AlbumsSelect<false> | AlbumsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -227,13 +228,28 @@ export interface Product {
    * دسته‌بندی اصلی محصول را انتخاب کنید.
    */
   category?: (string | null) | ProductCategory;
+  /**
+   * مثلاً: 244441 یا 244542
+   */
   productCode?: string | null;
+  /**
+   * قیمت به عدد وارد شود (مثلاً: 1491600000)
+   */
   price?: number | null;
   priceUnit?: ('toman' | 'rial' | 'usd') | null;
   callForPrice?: boolean | null;
   priceIncludesVat?: boolean | null;
+  /**
+   * شهرهایی که شامل تست، روشن‌کردن و راه‌اندازی رایگان در محل هستند.
+   */
   freeSetupCities?: string | null;
+  /**
+   * شرایط ضمانت‌نامه رسمی و خدمات پس از فروش.
+   */
   warranty?: string | null;
+  /**
+   * شرایط فونداسیون، کابل‌کشی، انشعاب گاز، باتری و مواد مصرفی.
+   */
   commercialTerms?: string | null;
   featuredImage?: (string | null) | Media;
   gallery?:
@@ -303,7 +319,7 @@ export interface Product {
       }[]
     | null;
   /**
-   * اگه خالی باشه، نام محصول استفاده میشه. حداکثر ۶۰ کاراکتر.
+   * اگه خالی باشه، نام محصول استفاده میشه. حداکثر ۱۰۰ کاراکتر.
    */
   metaTitle?: string | null;
   /**
@@ -597,7 +613,9 @@ export interface Post {
   excerpt?: string | null;
   featuredImage?: (string | null) | Media;
   author?: string | null;
-  category?: ('centrifugal' | 'piston' | 'gear' | 'maintenance' | 'news' | 'technical') | null;
+  category?:
+    | ('media-coverage' | 'events' | 'news' | 'technical' | 'centrifugal' | 'piston' | 'gear' | 'maintenance')
+    | null;
   content: {
     root: {
       type: string;
@@ -615,6 +633,40 @@ export interface Post {
   };
   isPublished?: boolean | null;
   publishedAt?: string | null;
+  showInHomeMediaSection?: boolean | null;
+  isHeroSpotlight?: boolean | null;
+  spotlightTag?: string | null;
+  /**
+   * نام و لینک مستقیم هر خبرگزاری که این خبر را منتشر کرده است وارد کنید.
+   */
+  mediaOutlets?:
+    | {
+        name: string;
+        url: string;
+        tagline?: string | null;
+        logo?: (string | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  videoUrl?: string | null;
+  videoPoster?: (string | null) | Media;
+  videos?:
+    | {
+        title?: string | null;
+        videoUrl: string;
+        poster?: (string | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  photos?:
+    | {
+        image: string | Media;
+        caption?: string | null;
+        order?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  sourceAlbumSlug?: string | null;
   /**
    * حداکثر ۶۰ کاراکتر. اگر خالی باشد، عنوان مقاله استفاده می‌شود.
    */
@@ -751,20 +803,6 @@ export interface Certificate {
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "albums".
  */
-export interface AlbumPhoto {
-  image: string | Media;
-  caption?: string | null;
-  order?: number | null;
-  id?: string | null;
-}
-
-export interface AlbumVideoItem {
-  id?: string | null;
-  title?: string | null;
-  videoUrl: string;
-  poster?: (string | null) | Media;
-}
-
 export interface Album {
   id: string;
   title: string;
@@ -773,6 +811,9 @@ export interface Album {
   category: 'media-coverage' | 'workshop' | 'exhibition' | 'milestone' | 'other';
   coverImage: string | Media;
   summary: string;
+  /**
+   * از نوار ابزار برای افزودن تیتر (H2/H3)، متن پررنگ، لیست، نقل‌قول و لینک استفاده کنید. هر Enter یک پاراگراف جدید و Shift+Enter یک خط جدید در همان پاراگراف ایجاد می‌کند.
+   */
   content?: {
     root: {
       type: string;
@@ -788,11 +829,26 @@ export interface Album {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * این فیلد برای سازگاری با داده‌های قبلی حفظ شده است. توصیه می‌شود متن را به ویرایشگر پیشرفته بالا منتقل کنید.
+   */
   description?: string | null;
   videoUrl?: string | null;
   videoPoster?: (string | null) | Media;
-  videos?: AlbumVideoItem[] | null;
-  photos: AlbumPhoto[];
+  videos?:
+    | {
+        title?: string | null;
+        videoUrl: string;
+        poster?: (string | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  photos: {
+    image: string | Media;
+    caption?: string | null;
+    order?: number | null;
+    id?: string | null;
+  }[];
   isFeaturedOnHome?: boolean | null;
   order?: number | null;
   isActive?: boolean | null;
@@ -874,6 +930,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'certificates';
         value: string | Certificate;
+      } | null)
+    | ({
+        relationTo: 'albums';
+        value: string | Album;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -999,6 +1059,14 @@ export interface ProductsSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
   category?: T;
+  productCode?: T;
+  price?: T;
+  priceUnit?: T;
+  callForPrice?: T;
+  priceIncludesVat?: T;
+  freeSetupCities?: T;
+  warranty?: T;
+  commercialTerms?: T;
   featuredImage?: T;
   gallery?:
     | T
@@ -1181,8 +1249,16 @@ export interface PagesSelect<T extends boolean = true> {
 export interface SettingsSelect<T extends boolean = true> {
   siteName?: T;
   phone?: T;
+  telefax?: T;
+  phone2?: T;
+  phone3?: T;
   email?: T;
+  salesEmail?: T;
+  supportEmail?: T;
   address?: T;
+  postalCode?: T;
+  ceoName?: T;
+  ceoMobile?: T;
   aboutText?: T;
   logo?: T;
   logoDark?: T;
@@ -1250,6 +1326,37 @@ export interface PostsSelect<T extends boolean = true> {
   content?: T;
   isPublished?: T;
   publishedAt?: T;
+  showInHomeMediaSection?: T;
+  isHeroSpotlight?: T;
+  spotlightTag?: T;
+  mediaOutlets?:
+    | T
+    | {
+        name?: T;
+        url?: T;
+        tagline?: T;
+        logo?: T;
+        id?: T;
+      };
+  videoUrl?: T;
+  videoPoster?: T;
+  videos?:
+    | T
+    | {
+        title?: T;
+        videoUrl?: T;
+        poster?: T;
+        id?: T;
+      };
+  photos?:
+    | T
+    | {
+        image?: T;
+        caption?: T;
+        order?: T;
+        id?: T;
+      };
+  sourceAlbumSlug?: T;
   metaTitle?: T;
   metaDescription?: T;
   keywords?: T;
@@ -1364,6 +1471,43 @@ export interface CertificatesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "albums_select".
+ */
+export interface AlbumsSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  eventDate?: T;
+  category?: T;
+  coverImage?: T;
+  summary?: T;
+  content?: T;
+  description?: T;
+  videoUrl?: T;
+  videoPoster?: T;
+  videos?:
+    | T
+    | {
+        title?: T;
+        videoUrl?: T;
+        poster?: T;
+        id?: T;
+      };
+  photos?:
+    | T
+    | {
+        image?: T;
+        caption?: T;
+        order?: T;
+        id?: T;
+      };
+  isFeaturedOnHome?: T;
+  order?: T;
+  isActive?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -1421,34 +1565,7 @@ export interface Auth {
 }
 
 
-
-
-
 export type Settings = Setting;
-
-export interface CapabilityItem {
-  id?: string;
-  title: string;
-  description: string;
-  icon: "design" | "manufacturing" | "testing" | "quality-ctrl" | "installation" | "service";
-  size: "normal" | "large" | "tall";
-  image?: { url?: string; alt?: string } | string;
-}
-
-export interface WhyUsCard {
-  id?: string;
-  title: string;
-  description: string;
-  icon: "engineering" | "quality" | "speed" | "support" | "experience" | "innovation";
-  counter?: number;
-  counterSuffix?: string;
-}
-
-export interface ProcessStep {
-  id?: string;
-  title: string;
-  description: string;
-  stepNumber: number;
-  icon: "analysis" | "design" | "build" | "test" | "deliver";
-  duration?: string;
-}
+export type CapabilityItem = Omit<NonNullable<HomeSection['capabilityItems']>[number], 'icon'> & { icon: string };
+export type ProcessStep = Omit<NonNullable<HomeSection['processSteps']>[number], 'icon'> & { icon: string };
+export type WhyUsCard = Omit<NonNullable<HomeSection['whyUsCards']>[number], 'icon'> & { icon: string };

@@ -77,7 +77,9 @@ export default function GalleryView({
   items = [],
   initialAlbumSlug = null,
 }: GalleryViewProps) {
-  const [activeMainTab, setActiveMainTab] = useState<"albums" | "all-photos">("albums");
+  const [activeMainTab, setActiveMainTab] = useState<"albums" | "all-photos">(
+    albums.length > 0 ? "albums" : "all-photos"
+  );
   const [selectedAlbumSlug, setSelectedAlbumSlug] = useState<string | null>(initialAlbumSlug);
 
   // Album category filter and search

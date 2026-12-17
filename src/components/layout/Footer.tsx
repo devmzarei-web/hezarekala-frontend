@@ -13,7 +13,7 @@ const DEFAULT_QUICK_LINKS = [
   { href: "/capabilities", label: "توانمندی‌های تولید" },
   { href: "/projects", label: "پروژه‌ها و سوابق" },
   { href: "/about", label: "درباره ما و کارخانه" },
-  { href: "/blog", label: "مستندات و مقالات" },
+  { href: "/blog", label: "اخبار و رسانه‌ها" },
   { href: "/contact", label: "تماس با ما" },
 ];
 

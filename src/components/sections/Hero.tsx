@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { ArrowLeft, Play, Pause } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import type { Settings, Album } from "@/payload-types";
+import type { Settings, Post } from "@/payload-types";
 import { getMediaUrl } from "@/lib/media";
 import EventSpotlightCapsule from "@/components/sections/EventSpotlightCapsule";
 
@@ -41,16 +41,16 @@ interface HeroProps {
   heroVideoUrl?: string | null;
   heroVideo?: HeroVideoData | null;
   settings?: Settings | null;
-  featuredAlbum?: Album | null;
+  spotlightPosts?: Post[];
 }
 
 const DEFAULT_BRAND_COPY = {
-  badge: "ساخت ایران • استانداردهای API 610 و ISO 5199",
+  badge: "ساخت ایران • API 610 و ISO 5199",
   titleLine1: "طراحی و ساخت تخصصی",
-  titleHighlight: "پمپ‌های خودمکش دیزلی و پکیج‌های پرتابل صنعتی",
-  titleLine3: "دبی تا ۶۰۰ مترمکعب بر ساعت و سامانه وت‌بلاست بدون غبار",
+  titleHighlight: "پمپ‌های صنعتی و پکیج‌های پرتابل",
+  titleLine3: "دبی تا ۶۰۰ مترمکعب بر ساعت",
   description:
-    "تولید پمپ‌های خودمکش تمام‌اتوماتیک ۴ تا ۸ اینچ، دیزل‌پمپ دنده‌ای پرتابل سایلنت و دستگاه‌های وت‌بلاست صنعتی؛ طراحی‌شده برای پالایشگاه‌ها، پتروشیمی‌ها و عملیات اضطراری.",
+    "تولید پمپ‌های خودمکش تمام‌اتوماتیک، دیزل‌پمپ‌های پرتابل سایلنت و سامانه‌های وت‌بلاست برای صنایع نفت، گاز و پتروشیمی.",
   primaryCtaText: "مشاهده کاتالوگ محصولات",
   primaryCtaLink: "/products",
   secondaryCtaText: "استعلام قیمت و مشاوره",
@@ -60,18 +60,18 @@ const DEFAULT_BRAND_COPY = {
 const DEFAULT_SLIDES: HeroSlideData[] = [
   {
     image: "/images/hero-bg.jpg",
-    title: "پمپ‌های خودمکش دیزلی و پکیج‌های پرتابل صنعتی",
+    title: "پمپ‌های خودمکش دیزلی و پکیج‌های پرتابل",
     ...DEFAULT_BRAND_COPY,
   },
   {
     image: "/images/hero-bg-2.jpg",
-    title: "دیزل‌ژنراتور و ژنراتور گازسوز موتورسازان تبریز",
-    badge: "عرضه رسمی با تابلو اتوماتیک • تحویل فوری از انبار",
+    title: "دیزل‌ژنراتور و ژنراتور گازسوز موتورسازان",
+    badge: "تحویل فوری از انبار • تابلو اتوماتیک",
     titleLine1: "دیزل‌ژنراتور و ژنراتور گازسوز",
     titleHighlight: "موتورسازان تبریز ۴۵ تا ۱۵۰ کاوا",
-    titleLine3: "گارانتی رسمی و راه‌اندازی رایگان در آبادان و خرمشهر",
+    titleLine3: "گارانتی رسمی و راه‌اندازی رایگان در اروند",
     description:
-      "عرضه مستقیم انواع دیزل‌ژنراتورهای ۴ و ۶ سیلندر و ژنراتور گازسوز ۵۵ کاوا موتورسازان با کانوپی سایلنت، تابلو برق اتوماتیک، قیمت شفاف با ارزش افزوده و خدمات پس از فروش رسمی.",
+      "عرضه مستقیم ژنراتورهای ۴ و ۶ سیلندر با کانوپی سایلنت، قیمت شفاف با ارزش افزوده و خدمات پس از فروش معتبر.",
     primaryCtaText: "لیست قیمت ژنراتورها",
     primaryCtaLink: "/products?category=generators",
     secondaryCtaText: "درخواست پیش‌فاکتور",
@@ -79,15 +79,15 @@ const DEFAULT_SLIDES: HeroSlideData[] = [
   },
   {
     image: "/images/hero-bg-3.jpg",
-    title: "ماشین‌کاری فوق‌سنگین CNC و گزارش ویژه صدا و سیما",
-    badge: "کارخانه مجهز منطقه آزاد اروند • پوشش ویژه صدا و سیما",
-    titleLine1: "ماشین‌کاری فوق‌سنگین CNC و مبدل‌شاپ",
-    titleHighlight: "بومی‌سازی تجهیزات استراتژیک نفت، گاز و پتروشیمی",
-    titleLine3: "تراشکاری تا ۲۰ تن، تست هیدرواستاتیک و مهندسی معکوس",
+    title: "ماشین‌کاری فوق‌سنگین CNC و مبدل‌شاپ",
+    badge: "منطقه آزاد اروند • پوشش ویژه رسانه ملی",
+    titleLine1: "ماشین‌کاری فوق‌سنگین و مبدل‌شاپ",
+    titleHighlight: "بومی‌سازی تجهیزات نفت، گاز و پتروشیمی",
+    titleLine3: "تراشکاری تا ۲۰ تن و تست هیدرواستاتیک",
     description:
-      "از تراشکاری سنگین قطعات تا ۶ متر و ساخت و ریتوب مبدل‌های پوسته و لوله تا ایستگاه تست هیدرولیک؛ گزارش اختصاصی رسانه ملی از خطوط تولید کارخانه آبادان را ببینید.",
-    primaryCtaText: "مشاهده گزارش و گالری",
-    primaryCtaLink: "/gallery?album=national-tv-interview",
+      "از تراشکاری سنگین قطعات تا ۶ متر و ساخت مبدل‌های حرارتی تا ایستگاه تست هیدرولیک در کارخانه آبادان.",
+    primaryCtaText: "مشاهده گزارش رسانه ملی",
+    primaryCtaLink: "/blog/national-tv-interview",
     secondaryCtaText: "توانمندی‌های کارخانه",
     secondaryCtaLink: "/capabilities",
   },
@@ -98,7 +98,7 @@ export default function Hero({
   heroVideoUrl = null,
   heroVideo = null,
   settings,
-  featuredAlbum = null,
+  spotlightPosts = [],
 }: HeroProps) {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [direction, setDirection] = useState<1 | -1>(1);
@@ -265,8 +265,8 @@ export default function Hero({
 
   return (
     <section
-      className="relative overflow-hidden w-full"
-      style={{ height: viewportHeight > 0 ? `${viewportHeight}px` : "100vh" }}
+      className="relative overflow-x-clip w-full flex flex-col"
+      style={{ minHeight: viewportHeight > 0 ? `${viewportHeight}px` : "100svh" }}
       dir="rtl"
       aria-label="اسلایدر معرفی شرکت هزاره کالا دانش اروند"
     >
@@ -349,9 +349,9 @@ export default function Hero({
       <div className="absolute inset-0 bg-[#060f1c] -z-10" />
 
       {/* Content Container */}
-      <div className="relative z-30 h-full flex flex-col justify-between">
+      <div className="relative z-30 flex-1 flex flex-col justify-between gap-6">
         {/* Header Spacing */}
-        <div className="pt-20 md:pt-24 lg:pt-28" />
+        <div className="pt-20 md:pt-24" />
 
         {/* Main Content Area */}
         <div className="flex-1 flex items-center justify-center">
@@ -384,11 +384,11 @@ export default function Hero({
                   )}
 
                   {/* 3-Tier Dynamic Headline */}
-                  <h1 className="mb-4 md:mb-5 text-center flex flex-col items-center gap-1 md:gap-2">
+                  <h1 className="mb-3 md:mb-4 text-center flex flex-col items-center gap-1 md:gap-1.5">
                     {/* Line 1 - White Bold */}
                     {displayCopy.titleLine1 && (
                       <span
-                        className="block text-2xl sm:text-3xl md:text-5xl lg:text-6xl text-white leading-[1.3] text-center"
+                        className="block text-xl sm:text-2xl md:text-4xl lg:text-5xl text-white leading-[1.3] text-center"
                         style={{
                           fontFamily: "'IRANSansX', 'Vazirmatn', sans-serif",
                           fontWeight: 800,
@@ -402,7 +402,7 @@ export default function Hero({
                     {/* Line 2 - Gold Accent Highlight */}
                     {displayCopy.titleHighlight && (
                       <span
-                        className="block text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl text-[#c49a2c] leading-[1.35] text-center"
+                        className="block text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl text-[#c49a2c] leading-[1.35] text-center"
                         style={{
                           fontFamily: "'IRANSansX', 'Vazirmatn', sans-serif",
                           fontWeight: 900,
@@ -417,7 +417,7 @@ export default function Hero({
                     {/* Line 3 - White Subtitle */}
                     {displayCopy.titleLine3 && (
                       <span
-                        className="block text-2xl sm:text-3xl md:text-4xl lg:text-5xl text-white/95 leading-[1.4] text-center"
+                        className="block text-lg sm:text-xl md:text-2xl lg:text-3xl text-white/95 leading-[1.4] text-center"
                         style={{
                           fontFamily: "'IRANSansX', 'Vazirmatn', sans-serif",
                           fontWeight: 700,
@@ -478,10 +478,10 @@ export default function Hero({
         </div>
 
         {/* Bottom Navigation & Controls */}
-        <div className="w-full px-4 md:px-8 lg:px-16 xl:px-20 pb-6 md:pb-8 flex flex-col items-center gap-4 md:gap-5">
-          {/* Hero-Docked Event Spotlight Capsule */}
-          {featuredAlbum && (
-            <EventSpotlightCapsule album={featuredAlbum} className="mb-1" />
+        <div className="w-full px-4 md:px-8 lg:px-16 xl:px-20 pb-5 md:pb-7 flex flex-col items-center gap-3.5 md:gap-4">
+          {/* Hero-Docked Multi-Item Event/Media Spotlight Capsule */}
+          {spotlightPosts.length > 0 && (
+            <EventSpotlightCapsule items={spotlightPosts} className="mb-0.5" />
           )}
 
           {/* Slide Indicators with 5-Second Linear Progress Fill */}

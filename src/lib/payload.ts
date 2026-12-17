@@ -1,4 +1,4 @@
-import type { Settings, Product, ProductCategory, Page, HomeSection, Certificate, Album } from "@/payload-types";
+import type { Settings, Product, ProductCategory, Page, HomeSection, Certificate, Album, Post } from "@/payload-types";
 import { PAYLOAD_API_URL } from "@/lib/env";
 import { DEFAULT_PRODUCTS, DEFAULT_ALBUMS } from "@/lib/constants";
 
@@ -302,6 +302,35 @@ export async function getFeaturedAlbum(): Promise<Album | null> {
   }
 
   return DEFAULT_ALBUMS.find((a) => a.isFeaturedOnHome) ?? DEFAULT_ALBUMS[0] ?? null;
+}
+
+/* ── Posts, News & Media Coverage ── */
+export async function getPosts(limit = 50): Promise<Post[]> {
+  const data = await fetchAPI<{ docs: Post[] }>(
+    `/posts?where[isPublished][equals]=true&sort=-publishedAt&depth=2&limit=${limit}`
+  );
+  return data?.docs ?? [];
+}
+
+export async function getPostBySlug(slug: string): Promise<Post | null> {
+  const data = await fetchAPI<{ docs: Post[] }>(
+    `/posts?where[slug][equals]=${encodeURIComponent(slug)}&where[isPublished][equals]=true&depth=2&limit=1`
+  );
+  return data?.docs?.[0] ?? null;
+}
+
+export async function getHomeMediaCoverage(limit = 6): Promise<Post[]> {
+  const data = await fetchAPI<{ docs: Post[] }>(
+    `/posts?where[isPublished][equals]=true&where[showInHomeMediaSection][equals]=true&sort=-publishedAt&depth=2&limit=${limit}`
+  );
+  return data?.docs ?? [];
+}
+
+export async function getHeroSpotlightPosts(limit = 5): Promise<Post[]> {
+  const data = await fetchAPI<{ docs: Post[] }>(
+    `/posts?where[isPublished][equals]=true&where[isHeroSpotlight][equals]=true&sort=-publishedAt&depth=2&limit=${limit}`
+  );
+  return data?.docs ?? [];
 }
 
 /* ── Generic export for pages that still need direct Payload calls ── */

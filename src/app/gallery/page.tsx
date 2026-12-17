@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { getSettings, getPage, getProducts, getAlbums } from "@/lib/payload";
+import { redirect } from "next/navigation";
+import { getSettings, getPage, getProducts, getPosts } from "@/lib/payload";
 import { SITE_URL, PAYLOAD_API_URL } from "@/lib/env";
 import { getMediaUrl } from "@/lib/media";
 import Link from "next/link";
@@ -98,17 +99,22 @@ interface GalleryPageProps {
 }
 
 export default async function GalleryPage({ searchParams }: GalleryPageProps) {
-  const [settings, page, galleryDocs, productDocs, projectDocs, albums] = await Promise.all([
+  const resolvedParams = searchParams ? await searchParams : {};
+  const initialAlbumSlug = resolvedParams?.album || null;
+
+  // Gracefully redirect legacy /gallery?album=<slug> URLs to the unified News & Media Hub
+  if (initialAlbumSlug) {
+    redirect(`/blog/${encodeURIComponent(initialAlbumSlug)}`);
+  }
+
+  const [settings, page, galleryDocs, productDocs, projectDocs, posts] = await Promise.all([
     getSettings(),
     getPage("gallery"),
     getGalleryItems(),
     getProducts(),
     getProjectsItems(),
-    getAlbums(),
+    getPosts(50),
   ]);
-
-  const resolvedParams = searchParams ? await searchParams : {};
-  const initialAlbumSlug = resolvedParams?.album || null;
 
   // Use a map to guarantee deduplication
   const itemsMap = new Map<string, UnifiedGalleryItem>();
@@ -242,25 +248,25 @@ export default async function GalleryPage({ searchParams }: GalleryPageProps) {
     }
   });
 
-  // 4. Process Album Photos (Media coverage, TV interview, factory events)
-  albums.forEach((album: any) => {
-    if (Array.isArray(album.photos)) {
-      album.photos.forEach((photo: any, pIdx: number) => {
+  // 4. Process Post Photos (Media coverage, TV interview, factory events migrated to News & Media Hub)
+  posts.forEach((post: any) => {
+    if (Array.isArray(post.photos)) {
+      post.photos.forEach((photo: any, pIdx: number) => {
         if (!photo?.image) return;
         const key = getMediaAssetKey(photo.image);
         if (key && !itemsMap.has(key)) {
           const photoUrl = getMediaUrl(photo.image);
-          const caption = photo.caption || `${album.title} - تصویر ${pIdx + 1}`;
+          const caption = photo.caption || `${post.title} - تصویر ${pIdx + 1}`;
           itemsMap.set(key, {
-            id: `album-${album.id || album.slug}-p-${pIdx}`,
+            id: `post-${post.id || post.slug}-p-${pIdx}`,
             title: caption,
             caption: caption,
             imageUrl: photoUrl,
             thumbnailUrl: photoUrl,
             category: "media-coverage",
-            categoryLabel: "پوشش رسانه‌ای و خبری",
-            sourceTitle: album.title,
-            sourceLink: `/gallery?album=${album.slug}`,
+            categoryLabel: "پوشش رسانه‌ای و رویدادها",
+            sourceTitle: post.title,
+            sourceLink: `/blog/${post.slug}`,
             sourceType: "album",
             alt: caption,
           });
@@ -308,9 +314,9 @@ export default async function GalleryPage({ searchParams }: GalleryPageProps) {
         </section>
 
         <GalleryView
-          albums={albums}
+          albums={[]}
           items={deduplicatedItems}
-          initialAlbumSlug={initialAlbumSlug}
+          initialAlbumSlug={null}
         />
 
         <Footer settings={settings} />

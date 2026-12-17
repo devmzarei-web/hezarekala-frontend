@@ -16,7 +16,7 @@ const DEFAULT_NAV_ITEMS = [
   { href: "/projects", label: "پروژه‌ها", isExternal: false },
   { href: "/gallery", label: "گالری", isExternal: false },
   { href: "/about", label: "درباره ما", isExternal: false },
-  { href: "/blog", label: "وبلاگ", isExternal: false },
+  { href: "/blog", label: "اخبار و رسانه‌ها", isExternal: false },
   { href: "/contact", label: "تماس با ما", isExternal: false },
 ];
 
