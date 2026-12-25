@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
     ? rawImage.startsWith("http")
       ? rawImage
       : `${SITE_URL}${rawImage}`
-    : `${SITE_URL}/images/og-image.jpg`;
+    : `${SITE_URL}/images/og-logo.jpg`;
 
   return {
     title,

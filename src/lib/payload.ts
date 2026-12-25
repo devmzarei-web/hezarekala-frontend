@@ -122,7 +122,7 @@ async function fetchAPI<T>(
 
   try {
     const res = await fetch(url, {
-      signal: options?.signal || AbortSignal.timeout(3000),
+      signal: options?.signal || AbortSignal.timeout(8000),
       headers: {
         "Content-Type": "application/json",
         ...(options?.headers || {}),

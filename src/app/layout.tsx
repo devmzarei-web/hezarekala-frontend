@@ -38,13 +38,13 @@ export const metadata: Metadata = {
     type: "website", locale: "fa_IR", url: SITE_URL, siteName: "هزاره کالا",
     title: "هزاره کالا | طراحی و ساخت پمپ‌های صنعتی بزرگ",
     description: "طراحی، ساخت و تولید پمپ‌های سانتریفیوژ، پیستونی و دنده‌ای برای صنایع نفت، گاز، پتروشیمی و نیروگاهی.",
-    images: [{ url: "/images/og-image.jpg", width: 1200, height: 630, alt: "هزاره کالا - پمپ‌های صنعتی" }],
+    images: [{ url: "/images/og-logo.jpg", width: 1200, height: 630, alt: "هزاره کالا دانش اروند" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "هزاره کالا | پمپ‌های صنعتی بزرگ",
     description: "طراحی و ساخت پمپ‌های سانتریفیوژ، پیستونی و دنده‌ای",
-    images: [`${SITE_URL}/images/og-image.jpg`],
+    images: [`${SITE_URL}/images/og-logo.jpg`],
   },
 };
 
