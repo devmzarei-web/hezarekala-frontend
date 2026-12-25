@@ -12,20 +12,44 @@ export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getPage("blog");
+  const title = page?.metaTitle || "اخبار و بازتاب رسانه‌ای هزاره کالا";
+  const description =
+    page?.metaDescription ||
+    "تازه‌ترین اخبار صنعتی، بازتاب رسانه‌ای شرکت هزاره کالا دانش اروند در خبرگزاری‌های معتبر، گزارش‌های تصویری و مقالات تخصصی پمپ و تجهیزات نفت و گاز.";
+  const rawImage = page?.heroImage ? getMediaUrl(page.heroImage) : "";
+  const ogImageUrl = rawImage
+    ? rawImage.startsWith("http")
+      ? rawImage
+      : `${SITE_URL}${rawImage}`
+    : `${SITE_URL}/images/og-image.jpg`;
+
   return {
-    title: page?.metaTitle || "اخبار و بازتاب رسانه‌ای هزاره کالا | مقالات تخصصی",
-    description:
-      page?.metaDescription ||
-      "تازه‌ترین اخبار صنعتی، بازتاب رسانه‌ای شرکت هزاره کالا دانش اروند در خبرگزاری‌های معتبر، گزارش‌های تصویری و مقالات تخصصی پمپ و تجهیزات نفت و گاز.",
+    title,
+    description,
     alternates: {
       canonical: `${SITE_URL}/blog`,
     },
     openGraph: {
-      title: page?.metaTitle || "اخبار و بازتاب رسانه‌ای هزاره کالا",
-      description:
-        page?.metaDescription ||
-        "بازتاب خبری، رویدادها و مقالات تخصصی شرکت هزاره کالا دانش اروند",
-      images: page?.heroImage ? [{ url: getMediaUrl(page.heroImage) }] : [],
+      type: "website",
+      locale: "fa_IR",
+      url: `${SITE_URL}/blog`,
+      siteName: "هزاره کالا دانش اروند",
+      title,
+      description,
+      images: [
+        {
+          url: ogImageUrl,
+          width: 1200,
+          height: 630,
+          alt: title,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ogImageUrl],
     },
   };
 }

@@ -53,24 +53,49 @@ export async function generateMetadata({
   const { slug } = await params;
   const post = await getPostBySlug(slug);
 
-  const imageUrl = post?.featuredImage ? getMediaUrl(post.featuredImage) : "";
+  const canonicalUrl = `${SITE_URL}/blog/${post?.slug || slug}`;
+  const title = post?.metaTitle || post?.title || "خبر و گزارش | هزاره کالا";
+  const description =
+    post?.metaDescription ||
+    post?.excerpt ||
+    "گزارش خبری و مقاله تخصصی از شرکت هزاره کالا دانش اروند";
+
+  const rawImage = post?.featuredImage ? getMediaUrl(post.featuredImage) : "";
+  const ogImageUrl = rawImage
+    ? rawImage.startsWith("http")
+      ? rawImage
+      : `${SITE_URL}${rawImage}`
+    : `${SITE_URL}/images/og-image.jpg`;
 
   return {
-    title: post?.metaTitle || post?.title || "خبر و گزارش | هزاره کالا",
-    description:
-      post?.metaDescription ||
-      post?.excerpt ||
-      "گزارش خبری و مقاله تخصصی از شرکت هزاره کالا دانش اروند",
+    title,
+    description,
     alternates: {
-      canonical: `${SITE_URL}/blog/${post?.slug || slug}`,
+      canonical: canonicalUrl,
     },
     openGraph: {
       type: "article",
-      title: post?.metaTitle || post?.title || "اخبار و رسانه‌های هزاره کالا",
-      description: post?.metaDescription || post?.excerpt || "",
-      images: imageUrl ? [{ url: imageUrl }] : [],
+      locale: "fa_IR",
+      url: canonicalUrl,
+      siteName: "هزاره کالا دانش اروند",
+      title,
+      description,
+      images: [
+        {
+          url: ogImageUrl,
+          width: 1200,
+          height: 630,
+          alt: title,
+        },
+      ],
       publishedTime: post?.publishedAt || post?.createdAt,
       authors: post?.author ? [post.author] : ["هزاره کالا دانش اروند"],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ogImageUrl],
     },
   };
 }
