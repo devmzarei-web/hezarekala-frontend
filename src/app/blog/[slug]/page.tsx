@@ -59,13 +59,13 @@ function resolveOgImageUrl(media: unknown): string {
       sizes?: Record<string, { url?: string | null; filesize?: number | null } | undefined>;
     };
 
-    if (m.url && isWhatsAppFriendly(m.url) && (!m.filesize || m.filesize <= 600_000)) {
+    if (m.url && isWhatsAppFriendly(m.url) && (!m.filesize || m.filesize <= 290_000)) {
       return toAbs(getMediaUrl(m.url));
     }
 
-    for (const key of ["hero", "card", "thumbnail"]) {
+    for (const key of ["card", "hero", "thumbnail"]) {
       const sz = m.sizes?.[key];
-      if (sz?.url && isWhatsAppFriendly(sz.url) && (!sz.filesize || sz.filesize <= 600_000)) {
+      if (sz?.url && isWhatsAppFriendly(sz.url) && (!sz.filesize || sz.filesize <= 290_000)) {
         return toAbs(getMediaUrl(sz.url));
       }
     }
