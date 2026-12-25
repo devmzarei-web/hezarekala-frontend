@@ -153,17 +153,17 @@ export default function MediaCoverageSection({ posts }: MediaCoverageSectionProp
             <div className="absolute bottom-3.5 right-3.5 w-4 h-4 border-b-2 border-r-2 border-[#c49a2c]/70 z-20 pointer-events-none" />
             <div className="absolute bottom-3.5 left-3.5 w-4 h-4 border-b-2 border-l-2 border-[#c49a2c]/70 z-20 pointer-events-none" />
 
-            {/* Top Visual Banner */}
-            <div className="relative h-52 sm:h-60 w-full overflow-hidden bg-[#060f1c]">
+            {/* Top Visual Banner (uncropped) */}
+            <div className="relative w-full overflow-hidden bg-[#060f1c] flex items-center justify-center">
               {coverUrl ? (
                 <img
                   src={coverUrl}
                   alt={activePost.title}
-                  className="w-full h-full object-cover opacity-85"
+                  className="w-full h-auto max-h-[340px] object-contain"
                   loading="lazy"
                 />
               ) : (
-                <div className="w-full h-full bg-gradient-to-br from-[#060f1c] via-[#0d1f33] to-[#172c46] flex flex-col items-center justify-center relative">
+                <div className="w-full h-56 sm:h-64 bg-gradient-to-br from-[#060f1c] via-[#0d1f33] to-[#172c46] flex flex-col items-center justify-center relative">
                   <div
                     className="absolute inset-0 opacity-15"
                     style={{
@@ -180,7 +180,7 @@ export default function MediaCoverageSection({ posts }: MediaCoverageSectionProp
                   </span>
                 </div>
               )}
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0a1628] via-[#0a1628]/35 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#0a1628]/70 to-transparent pointer-events-none" />
 
               <span className="absolute top-5 right-5 z-10 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#c49a2c] text-[#060f1c] text-xs font-bold shadow-md">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#060f1c]" />
@@ -206,10 +206,10 @@ export default function MediaCoverageSection({ posts }: MediaCoverageSectionProp
                   )}
                 </div>
 
-                <h3 className="text-xl sm:text-2xl font-extrabold text-white leading-snug">
+                <h3 className="text-xl sm:text-2xl font-bold text-white leading-snug" style={{ textShadow: "none" }}>
                   <Link
                     href={`/blog/${activePost.slug}`}
-                    className="hover:text-[#e5c158] transition-colors"
+                    className="font-bold hover:text-[#e5c158] transition-colors"
                   >
                     {activePost.title}
                   </Link>

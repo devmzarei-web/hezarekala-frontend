@@ -216,14 +216,16 @@ export default async function PostPage({
           </div>
         </section>
 
-        {/* Featured Image (when available) */}
+        {/* Featured Image (full uncropped display) */}
         {imageUrl && (
           <section className="w-full px-5 sm:px-8 md:px-12 lg:px-16 max-w-6xl mx-auto -mt-10 relative z-10">
-            <img
-              src={imageUrl}
-              alt={imageAlt}
-              className="w-full h-64 md:h-96 object-cover rounded-2xl shadow-2xl border border-white/10"
-            />
+            <div className="w-full rounded-2xl shadow-2xl border border-white/10 overflow-hidden bg-[#060f1c] flex items-center justify-center">
+              <img
+                src={imageUrl}
+                alt={imageAlt}
+                className="w-full h-auto max-h-[680px] object-contain"
+              />
+            </div>
           </section>
         )}
 

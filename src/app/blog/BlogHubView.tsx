@@ -130,19 +130,19 @@ export default function BlogHubView({ posts }: BlogHubViewProps) {
 
               return (
                 <article className="group rounded-2xl bg-white border border-[#c49a2c]/30 shadow-xl shadow-[#0a1628]/5 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-                  {/* Right: Cover Image or Branded Editorial Banner */}
+                  {/* Right: Cover Image or Branded Editorial Banner (zero cropping) */}
                   <Link
                     href={`/blog/${featuredPost.slug}`}
-                    className="lg:col-span-5 relative min-h-[240px] sm:min-h-[280px] bg-[#0a1628] overflow-hidden block"
+                    className="lg:col-span-6 relative bg-[#060f1c] overflow-hidden flex items-center justify-center min-h-[220px]"
                   >
                     {coverUrl ? (
                       <img
                         src={coverUrl}
                         alt={featuredPost.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        className="w-full h-auto max-h-[380px] object-contain group-hover:scale-[1.02] transition-transform duration-500"
                       />
                     ) : (
-                      <div className="absolute inset-0 bg-gradient-to-br from-[#060f1c] via-[#0d1f33] to-[#1a3150] flex flex-col items-center justify-center p-6 text-center">
+                      <div className="w-full min-h-[260px] bg-gradient-to-br from-[#060f1c] via-[#0d1f33] to-[#1a3150] flex flex-col items-center justify-center p-6 text-center">
                         <div className="w-16 h-16 rounded-2xl bg-[#c49a2c]/15 border border-[#c49a2c]/40 flex items-center justify-center mb-3">
                           <Newspaper className="w-8 h-8 text-[#e5c158]" />
                         </div>
@@ -151,13 +151,13 @@ export default function BlogHubView({ posts }: BlogHubViewProps) {
                         </span>
                       </div>
                     )}
-                    <span className="absolute top-4 right-4 bg-[#c49a2c] text-[#060f1c] text-xs font-bold px-3 py-1 rounded-full shadow-md">
+                    <span className="absolute top-3.5 right-3.5 bg-[#c49a2c] text-[#060f1c] text-xs font-bold px-3 py-1 rounded-full shadow-md">
                       {categoryLabel}
                     </span>
                   </Link>
 
                   {/* Left: Editorial Summary & Outlet Pills */}
-                  <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-5">
+                  <div className="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between gap-5">
                     <div className="space-y-3.5">
                       <div className="flex flex-wrap items-center gap-3 text-xs text-gray-500">
                         {publishDate && (
@@ -175,12 +175,12 @@ export default function BlogHubView({ posts }: BlogHubViewProps) {
                       </div>
 
                       <h2
-                        className="text-xl sm:text-2xl md:text-3xl font-extrabold text-[#0a1628] leading-snug"
+                        className="text-xl sm:text-2xl font-bold text-[#0a1628] leading-snug"
                         style={{ textShadow: "none" }}
                       >
                         <Link
                           href={`/blog/${featuredPost.slug}`}
-                          className="hover:text-[#c49a2c] transition-colors"
+                          className="font-bold hover:text-[#c49a2c] transition-colors"
                         >
                           {featuredPost.title}
                         </Link>
@@ -262,12 +262,12 @@ export default function BlogHubView({ posts }: BlogHubViewProps) {
                         href={`/blog/${post.slug}`}
                         className="group h-full flex flex-col bg-white border border-gray-200/80 rounded-2xl overflow-hidden shadow-xs hover:shadow-xl hover:border-[#c49a2c]/40 transition-all duration-300"
                       >
-                        <div className="relative h-52 bg-[#0a1628] overflow-hidden shrink-0">
+                        <div className="relative aspect-[16/10] w-full bg-[#060f1c] overflow-hidden shrink-0">
                           {coverUrl ? (
                             <img
                               src={coverUrl}
                               alt={post.title}
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                              className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
                               loading="lazy"
                               decoding="async"
                             />
