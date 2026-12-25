@@ -17,11 +17,13 @@ export async function generateMetadata(): Promise<Metadata> {
     page?.metaDescription ||
     "تازه‌ترین اخبار صنعتی، بازتاب رسانه‌ای شرکت هزاره کالا دانش اروند در خبرگزاری‌های معتبر، گزارش‌های تصویری و مقالات تخصصی پمپ و تجهیزات نفت و گاز.";
   const rawImage = page?.heroImage ? getMediaUrl(page.heroImage) : "";
-  const ogImageUrl = rawImage
-    ? rawImage.startsWith("http")
-      ? rawImage
-      : `${SITE_URL}${rawImage}`
-    : `${SITE_URL}/images/og-logo.jpg`;
+  const isWhatsAppFriendly = /\.(jpe?g|png)(\?.*)?$/i.test(rawImage);
+  const ogImageUrl =
+    rawImage && isWhatsAppFriendly
+      ? rawImage.startsWith("http")
+        ? rawImage
+        : `${SITE_URL}${rawImage}`
+      : `${SITE_URL}/images/og-logo.jpg`;
 
   return {
     title,

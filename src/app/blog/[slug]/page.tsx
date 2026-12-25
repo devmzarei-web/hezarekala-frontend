@@ -45,6 +45,41 @@ function toPersianDigits(num: number | string): string {
   return String(num).replace(/\d/g, (d) => map[Number(d)] ?? d);
 }
 
+function resolveOgImageUrl(media: unknown): string {
+  const fallback = `${SITE_URL}/images/og-logo.jpg`;
+  if (!media) return fallback;
+
+  const isWhatsAppFriendly = (url: string) => /\.(jpe?g|png)(\?.*)?$/i.test(url);
+  const toAbs = (url: string) => (url.startsWith("http") ? url : `${SITE_URL}${url}`);
+
+  if (typeof media === "object" && media !== null) {
+    const m = media as {
+      url?: string | null;
+      filesize?: number | null;
+      sizes?: Record<string, { url?: string | null; filesize?: number | null } | undefined>;
+    };
+
+    if (m.url && isWhatsAppFriendly(m.url) && (!m.filesize || m.filesize <= 600_000)) {
+      return toAbs(getMediaUrl(m.url));
+    }
+
+    for (const key of ["hero", "card", "thumbnail"]) {
+      const sz = m.sizes?.[key];
+      if (sz?.url && isWhatsAppFriendly(sz.url) && (!sz.filesize || sz.filesize <= 600_000)) {
+        return toAbs(getMediaUrl(sz.url));
+      }
+    }
+
+    return fallback;
+  }
+
+  if (typeof media === "string" && isWhatsAppFriendly(media)) {
+    return toAbs(getMediaUrl(media));
+  }
+
+  return fallback;
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -60,12 +95,7 @@ export async function generateMetadata({
     post?.excerpt ||
     "گزارش خبری و مقاله تخصصی از شرکت هزاره کالا دانش اروند";
 
-  const rawImage = post?.featuredImage ? getMediaUrl(post.featuredImage) : "";
-  const ogImageUrl = rawImage
-    ? rawImage.startsWith("http")
-      ? rawImage
-      : `${SITE_URL}${rawImage}`
-    : `${SITE_URL}/images/og-logo.jpg`;
+  const ogImageUrl = resolveOgImageUrl(post?.featuredImage);
 
   return {
     title,
